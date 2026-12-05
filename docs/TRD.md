@@ -522,7 +522,7 @@ event: error
 data: {"code":"LLM_UNAVAILABLE","message":"The AI service is busy. Please try again."}
 ```
 
-A comment line `: ping` is sent every 10 s while waiting for the first token, to keep proxies from closing the connection.
+A comment line `: ping` is sent whenever the stream has been quiet for 10 s (in practice, while waiting for the first token), to keep proxies from closing the connection.
 
 Client stop: the browser aborts the fetch. The server detects the disconnect (`asyncio.CancelledError` in the generator, or `await request.is_disconnected()` between tokens), saves the partial answer with `status = "stopped"` using `asyncio.shield`, and exits.
 
@@ -615,8 +615,10 @@ System:
 You rewrite follow-up questions. Given a conversation about a document and a follow-up
 question, rewrite the follow-up into a single standalone question that can be understood
 without the conversation. Keep the user's language and intent. Do not answer it.
-If the question is already standalone, return it unchanged. Output only the question.
+If the question is already standalone, or is about something unrelated to the
+conversation, return it unchanged. Output only the question.
 ```
+(The "unrelated" clause was added after `llama3.1:8b` rewrote "What's the weather today?" into the previous refund question, which defeated the not-found path.)
 User:
 ```
 Conversation:
@@ -678,6 +680,7 @@ Then the last `HISTORY_MESSAGES` messages as alternating `HumanMessage` / `AIMes
 On exception before any token from both providers → SSE error LLM_UNAVAILABLE; message status error.
 On disconnect → save partial, status stopped.
 ```
+Implementation notes: the user and assistant placeholder rows use `clock_timestamp()` for `created_at` (`now()` is the transaction start, which would tie them and break history order). Retry is only for a question whose answer failed: `retry_of` pointing at a question with a `complete` or `stopped` reply, or with a reply still streaming, is 422 `VALIDATION_ERROR` (otherwise retries would be free answers outside the daily limit); the question row is locked so concurrent retries can't both pass; an unknown id is 404. A retry deletes the earlier failed replies so history shows one answer per question. History hides an assistant row that is still being written (`status = error` with no `latency_ms`). Passage text and the title are stripped of `<context>` tags and `[Source N |` headers before going into the prompt (rule 4).
 
 ### 8.6 LLM factory and fallback (`services/llm.py`)
 
@@ -723,7 +726,8 @@ The rewrite call uses the same provider order without streaming (`ainvoke`, time
 ### 8.7 Citation selection (`services/citations.py`)
 
 ```
-cited_pages = set(int(n) for n in re.findall(r"\[p\.?\s*(\d+)(?:\s*[-–,]\s*\d+)*\]", answer))
+cited_pages = every page inside each [p. …] bracket: "[p. 4, 6]" → {4, 6}, "[p. 4-6]" → {4, 5, 6}
+              (a range wider than 20 pages keeps only its two ends)
 if is_not_found(answer): return []
 chosen = [h for h in hits if h.page in cited_pages] or hits
 dedupe by page (keep the highest score per page), sort by page

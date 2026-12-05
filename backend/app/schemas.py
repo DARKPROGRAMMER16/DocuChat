@@ -68,3 +68,40 @@ class DocumentUpdateIn(BaseModel):
 class SignedUrlOut(BaseModel):
     url: str
     expires_in: int
+
+
+class Citation(BaseModel):
+    page: int  # 1-based
+    snippet: str  # ≤ 300 chars, ends with "…" if cut
+    score: float  # cosine similarity, 3 decimals
+    chunk_id: int
+
+
+class MessageOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    role: Literal["user", "assistant"]
+    content: str
+    citations: list[Citation]
+    status: Literal["complete", "stopped", "error"]
+    created_at: datetime
+
+
+class MessageListOut(BaseModel):
+    items: list[MessageOut]
+    has_more: bool
+
+
+class MessageIn(BaseModel):
+    # Length is checked in the service so the error is QUESTION_TOO_LONG, not VALIDATION_ERROR.
+    content: str
+    retry_of: UUID | None = None
+
+
+class UsageOut(BaseModel):
+    documents_used: int
+    documents_limit: int
+    messages_today: int
+    messages_limit: int
+    resets_at: datetime  # next 00:00 UTC

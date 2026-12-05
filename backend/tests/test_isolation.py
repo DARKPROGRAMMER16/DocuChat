@@ -36,6 +36,9 @@ def upload_as_a(client: TestClient) -> str:
         ("PATCH", "", {"title": "stolen"}),
         ("DELETE", "", None),
         ("GET", "/file", None),
+        ("GET", "/messages", None),
+        ("DELETE", "/messages", None),
+        ("POST", "/messages", {"content": "What does it say?"}),
     ],
 )
 def test_user_b_gets_404_on_user_a_document(
