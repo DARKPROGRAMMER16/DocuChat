@@ -5,16 +5,24 @@ from collections.abc import Iterator
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 from app.config import Settings, get_settings
 from app.main import create_app
+from tests.tokens import TEST_JWT_SECRET
 
 ALLOWED_ORIGIN = "http://localhost:3000"
 
 
 @pytest.fixture
 def settings() -> Settings:
-    return get_settings().model_copy(update={"env": "test", "cors_origins": ALLOWED_ORIGIN})
+    return get_settings().model_copy(
+        update={
+            "env": "test",
+            "cors_origins": ALLOWED_ORIGIN,
+            "supabase_jwt_secret": SecretStr(TEST_JWT_SECRET),
+        }
+    )
 
 
 @pytest.fixture

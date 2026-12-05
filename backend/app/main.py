@@ -14,11 +14,12 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
+from app.auth import TokenVerifier
 from app.config import Settings, get_settings
 from app.db import create_engine, create_sessionmaker
 from app.errors import ErrorCode, error_response, register_error_handlers
 from app.log_config import configure_logging, request_id_var
-from app.routers import health
+from app.routers import health, usage
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +79,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="DocuChat API", version=__version__, lifespan=lifespan)
     app.state.settings = settings
+    app.state.token_verifier = TokenVerifier.from_settings(settings)
     register_error_handlers(app)
 
     app.middleware("http")(request_context_middleware)
@@ -91,6 +93,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     app.include_router(health.router)
+    app.include_router(usage.router)
     return app
 
 
