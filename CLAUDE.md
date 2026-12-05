@@ -57,13 +57,14 @@ pre-commit run --all-files --hook-stage pre-push   # type checks + unit tests
 - `main` always works. One branch per TRD task, named `<type>/<task>-<slug>`, e.g. `feat/1.5-upload-endpoint`, `fix/citation-parsing`, `chore/ci`.
 - Commit messages follow Conventional Commits: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`, `ci:`. Imperative, under 72 chars, e.g. `feat: add PDF upload validation`.
 - Small commits; one TRD task per pull request, using `.github/pull_request_template.md`. Merge only when CI is green and the task's "done when" check passes.
+- Shipping (Rajat's standing instruction): when a branch's work is done, Claude pushes it, opens the PR with `gh pr create`, waits for CI with `gh pr checks <n> --watch`, and if every check passes (and the "done when" check passed) merges with `gh pr merge <n> --squash --delete-branch`, then pulls `main`. If CI fails, fix the cause and push again; never merge red or with checks still pending.
 - Hooks: on commit, ruff (backend), Prettier + ESLint (frontend), gitleaks and file hygiene run on changed files. On push, mypy, pytest, tsc and Vitest run. Never bypass them with `--no-verify`; fix the cause.
 - CI (`.github/workflows/ci.yml`) runs the same checks plus the frontend build and a full-history secret scan.
 
 ## Conventions
 
 **General**
-- Monorepo, one git repo at the root. Commit small, with clear messages. Don't push unless Rajat asks.
+- Monorepo, one git repo at the root. Commit small, with clear messages. Push only as part of the shipping flow above, never straight to `main`.
 - Secrets live only in `backend/.env` and `frontend/.env.local` (both git-ignored). Never read secret values back into chat, never commit them, never hard-code keys. When you add an env var, add it to the matching `.env.example` and to TRD §10.
 - Model names (Groq, OpenRouter) change often: check the provider's models page before changing them.
 
