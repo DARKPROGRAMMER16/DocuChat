@@ -12,4 +12,4 @@ description: Build one task from the DocuChat day-by-day plan in docs/TRD.md §1
 5. Add or update tests for the task where TRD §13.2 lists them.
 6. Run checks: `pre-commit run --all-files` and `pre-commit run --all-files --hook-stage pre-push`; for frontend changes also `npm run build`.
 7. Run the task's "done when" check (GUIDE has the exact curl or browser steps). If it needs something only Rajat can do (a browser login, a key), say exactly what to run.
-8. Summarise what changed and what the next task is. Don't commit unless asked; when you do, use a Conventional Commit message and never `--no-verify`.
+8. Commit with a Conventional Commit message (never `--no-verify`), then ship it as described under "Shipping" in `CLAUDE.md` (push, PR, wait for green CI, squash-merge). Summarise what changed and what the next task is.
