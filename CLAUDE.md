@@ -74,4 +74,4 @@ npx shadcn@latest add <component>
 
 ## Status
 
-Skeleton only (GUIDE Parts 3 to 6 setup). Next step: TRD §14 task 1.2 (`supabase start` + `supabase db reset`; the migration is already in `supabase/migrations/`), then task 1.3.
+Setup done through TRD §14 task 1.2: local Supabase runs with the init migration applied (tables, private `pdfs` bucket, pgvector), and the local keys are in `backend/.env` and `frontend/.env.local`. Next: task 1.3 (backend skeleton: `config.py`, `db.py`, `errors.py`, `main.py`, `/health`).
