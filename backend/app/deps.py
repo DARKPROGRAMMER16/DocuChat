@@ -17,6 +17,7 @@ from app.auth import AuthUser, TokenVerifier, unauthenticated
 from app.config import Settings
 from app.db import get_db
 from app.errors import AppError, ErrorCode
+from app.services.chat_service import ChatService
 from app.services.ingestion import Ingestor
 from app.services.storage import PdfStorage
 
@@ -79,3 +80,19 @@ async def limit_uploads(request: Request, user: CurrentUser, settings: AppSettin
 
 
 UploadRateLimit = Depends(limit_uploads)
+
+
+async def limit_chat(request: Request, user: CurrentUser, settings: AppSettings) -> None:
+    limiter: RateLimiter = request.app.state.rate_limiter
+    limiter.hit(settings.chat_rate_limit, "chat", user.id)
+
+
+ChatRateLimit = Depends(limit_chat)
+
+
+def get_chat_service(request: Request) -> ChatService:
+    chat: ChatService = request.app.state.chat
+    return chat
+
+
+Chat = Annotated[ChatService, Depends(get_chat_service)]

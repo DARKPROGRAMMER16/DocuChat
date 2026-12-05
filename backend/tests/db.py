@@ -39,5 +39,7 @@ def ensure_auth_user(settings: Settings, user_id: UUID) -> None:
     )
 
 
-def delete_user_documents(settings: Settings, user_id: UUID) -> None:
+def reset_user_data(settings: Settings, user_id: UUID) -> None:
+    """Documents (chunks and messages cascade) and today's question count."""
     run_sql(settings, "delete from public.documents where user_id = :id", {"id": user_id})
+    run_sql(settings, "delete from public.usage_daily where user_id = :id", {"id": user_id})

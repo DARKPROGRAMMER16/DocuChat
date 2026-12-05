@@ -23,17 +23,23 @@ from app.middleware import (
     request_context_middleware,
     upload_size_middleware,
 )
-from app.routers import documents, health, usage
+from app.routers import chat, documents, health, usage
+from app.services.chat_service import ChatService
 from app.services.documents import sweep_all_stuck_documents
 from app.services.embeddings import Embedder, create_embedder
 from app.services.ingestion import Ingestor
+from app.services.llm import LlmClient, ModelFactory
 from app.services.storage import SupabasePdfStorage
 
 logger = logging.getLogger(__name__)
 
 
-def create_app(settings: Settings | None = None, embedder: Embedder | None = None) -> FastAPI:
-    """`embedder` lets tests skip loading the real model."""
+def create_app(
+    settings: Settings | None = None,
+    embedder: Embedder | None = None,
+    llm_factory: ModelFactory | None = None,
+) -> FastAPI:
+    """`embedder` and `llm_factory` let tests use fakes instead of real models."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
 
@@ -50,6 +56,9 @@ def create_app(settings: Settings | None = None, embedder: Embedder | None = Non
             embedder if embedder is not None else await asyncio.to_thread(create_embedder, settings)
         )
         app.state.ingestor = Ingestor(sessionmaker, ready_embedder, settings)
+        app.state.chat = ChatService(
+            sessionmaker, ready_embedder, LlmClient(settings, llm_factory), settings
+        )
         storage = SupabasePdfStorage.from_settings(settings)
         app.state.storage = storage
         yield
@@ -77,6 +86,7 @@ def create_app(settings: Settings | None = None, embedder: Embedder | None = Non
     app.include_router(health.router)
     app.include_router(usage.router)
     app.include_router(documents.router)
+    app.include_router(chat.router)
     return app
 
 

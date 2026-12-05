@@ -28,6 +28,11 @@ class Embedder(Protocol):
     def embed_query(self, text: str) -> list[float]: ...
 
 
+def to_pgvector(vector: list[float]) -> str:
+    """pgvector's text form, bound as a parameter and cast with `cast(:v as vector)`."""
+    return "[" + ",".join(f"{value:.7f}" for value in vector) + "]"
+
+
 def _normalised(vectors: np.ndarray) -> list[list[float]]:
     matrix = np.atleast_2d(np.asarray(vectors, dtype=np.float32))
     norms = np.linalg.norm(matrix, axis=1, keepdims=True)

@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config import Settings
 from app.errors import MESSAGES, ErrorCode
-from app.services.embeddings import Embedder
+from app.services.embeddings import Embedder, to_pgvector
 
 logger = logging.getLogger(__name__)
 
@@ -84,10 +84,6 @@ def split_pages(pages: list[PageText], chunk_size: int, chunk_overlap: int) -> l
 def _batches(items: list[str], size: int) -> Iterator[list[str]]:
     for start in range(0, len(items), size):
         yield items[start : start + size]
-
-
-def _vector_literal(vector: list[float]) -> str:
-    return "[" + ",".join(f"{value:.7f}" for value in vector) + "]"
 
 
 _INSERT_CHUNK_SQL = text(
@@ -171,7 +167,7 @@ class Ingestor:
         vectors: list[str] = []
         for batch in _batches([d.content for d in drafts], EMBEDDING_BATCH_SIZE):
             embedded = await asyncio.to_thread(self._embedder.embed_documents, batch)
-            vectors.extend(_vector_literal(vector) for vector in embedded)
+            vectors.extend(to_pgvector(vector) for vector in embedded)
 
         # One transaction: either every chunk plus `ready`, or nothing (no partial chunks).
         async with self._sessionmaker() as session, session.begin():
