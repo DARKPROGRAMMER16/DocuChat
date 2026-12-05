@@ -1,0 +1,29 @@
+# secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+.venv/
+.cache/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.vercel/
+
+# Mac
+.DS_Store
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Claude Code personal settings
+.claude/settings.local.json

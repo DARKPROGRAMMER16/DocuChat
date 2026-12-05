@@ -1,0 +1,52 @@
+[project]
+name = "docuchat-api"
+version = "0.1.0"
+description = "DocuChat API: chat with your PDFs (FastAPI + LangChain RAG)"
+requires-python = ">=3.12"
+dependencies = [
+    "asyncpg>=0.32.0",
+    "fastapi>=0.165.2",
+    "fastembed>=0.9.1",
+    "huggingface-hub>=1.33.0",
+    "langchain-core>=1.9.1",
+    "langchain-groq>=1.2.1",
+    "langchain-ollama>=1.2.0",
+    "langchain-openai>=1.8.7",
+    "langchain-text-splitters>=1.2.0",
+    "langsmith>=0.16.8",
+    "limits>=5.8.0",
+    "pgvector>=0.5.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyjwt[crypto]>=2.15.1",
+    "pymupdf>=2.2",
+    "python-multipart>=0.0.34",
+    "sentry-sdk[fastapi]>=3.0.2",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "supabase>=2.34.1",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
