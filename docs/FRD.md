@@ -336,6 +336,7 @@ Server errors use the shape `{"error": {"code": "...", "message": "..."}}` ([TRD
 | `DOC_LIMIT_REACHED` | 403 | "You've reached 10 PDFs. Delete one to upload more." |
 | `NO_TEXT` (processing failure) | – | "This PDF has no selectable text. Scanned PDFs aren't supported yet." |
 | `PROCESSING_ERROR` (processing failure) | – | "Something went wrong while reading this PDF. Please delete it and try again." |
+| `TIMEOUT` (processing failure) | – | "Processing timed out. Please delete and upload again." (FR-16) |
 | `DOCUMENT_NOT_READY` | 409 | "This PDF is still processing." |
 | `QUESTION_TOO_LONG` | 422 | "Questions can be up to 1,000 characters." |
 | `VALIDATION_ERROR` | 422 | "Please check your input." |

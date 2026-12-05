@@ -866,6 +866,8 @@ Both apps ship a `.env.example` with every variable and no secrets. `.env*` file
 | CSRF | API uses bearer tokens, not cookies; CORS restricted |
 | Logging privacy | Never log PDF text, questions or answers in app logs; log ids, lengths, timings, scores. (LangSmith traces do include content; that is your own dev account.) |
 
+Upload size is enforced twice: a middleware rejects `POST /api/v1/documents` with `Content-Length` above `MAX_UPLOAD_MB` + 64 KB (413 `FILE_TOO_LARGE`) or without a length (411), before FastAPI reads the multipart body; the service then checks the file's real size. The document-count check and insert run under a per-user `pg_advisory_xact_lock` so parallel uploads can't pass the limit.
+
 Rate limiting uses the `limits` package (`MovingWindowRateLimiter` + `MemoryStorage`) inside FastAPI dependencies keyed by user id. Memory storage is fine for a single Render instance; switch to Redis storage if you ever scale out.
 
 ---

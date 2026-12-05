@@ -28,6 +28,7 @@ class ErrorCode(StrEnum):
     DOC_LIMIT_REACHED = "DOC_LIMIT_REACHED"
     NO_TEXT = "NO_TEXT"
     PROCESSING_ERROR = "PROCESSING_ERROR"
+    TIMEOUT = "TIMEOUT"
     DOCUMENT_NOT_READY = "DOCUMENT_NOT_READY"
     QUESTION_TOO_LONG = "QUESTION_TOO_LONG"
     VALIDATION_ERROR = "VALIDATION_ERROR"
@@ -54,6 +55,7 @@ MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.PROCESSING_ERROR: (
         "Something went wrong while reading this PDF. Please delete it and try again."
     ),
+    ErrorCode.TIMEOUT: "Processing timed out. Please delete and upload again.",
     ErrorCode.DOCUMENT_NOT_READY: "This PDF is still processing.",
     ErrorCode.QUESTION_TOO_LONG: "Questions can be up to {max_chars:,} characters.",
     ErrorCode.VALIDATION_ERROR: "Please check your input.",
