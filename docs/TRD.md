@@ -891,8 +891,8 @@ Rate limiting uses the `limits` package (`MovingWindowRateLimiter` + `MemoryStor
   10. User B gets 404 on all of user A's document routes.
   11. Delete removes storage object, chunks and messages.
 - Tests run against the local Supabase Postgres (`supabase start`); storage calls are mocked.
-- Frontend: lint + type-check in CI; manual run of [FRD §9](./FRD.md#9-acceptance-test-checklist).
-- Optional CI (GitHub Actions): `ruff`, `mypy`, `pytest` (with a `pgvector/pgvector:pg16` service container), `npm run lint && npm run build`.
+- Frontend: lint, Prettier, type-check and Vitest + React Testing Library unit tests for the logic that breaks easily (`lib/sse.ts`, `lib/api.ts` 401 retry, upload states, citation chips); manual run of [FRD §9](./FRD.md#9-acceptance-test-checklist) for screens.
+- CI (GitHub Actions, `.github/workflows/ci.yml`): `ruff`, `mypy`, `pytest` (against `supabase db start`, so the schema matches local), `npm run lint`, `format:check`, `typecheck`, `test`, `build`, and gitleaks. The same checks run locally through `pre-commit` hooks (commit: format, lint, secrets; push: types and tests).
 
 ---
 

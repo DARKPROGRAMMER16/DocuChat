@@ -43,9 +43,22 @@ uv add <pkg> / uv add --dev <pkg>                          # never pip install
 
 # Frontend (run from frontend/)
 npm run dev
-npm run lint && npm run build
+npm run lint && npm run typecheck && npm test && npm run build
+npm run format                 # Prettier
 npx shadcn@latest add <component>
+
+# Git hooks (repo root). Installed with `pre-commit install`; runs on commit and push.
+pre-commit run --all-files                         # commit checks on everything
+pre-commit run --all-files --hook-stage pre-push   # type checks + unit tests
 ```
+
+## Git workflow
+
+- `main` always works. One branch per TRD task, named `<type>/<task>-<slug>`, e.g. `feat/1.5-upload-endpoint`, `fix/citation-parsing`, `chore/ci`.
+- Commit messages follow Conventional Commits: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`, `ci:`. Imperative, under 72 chars, e.g. `feat: add PDF upload validation`.
+- Small commits; one TRD task per pull request, using `.github/pull_request_template.md`. Merge only when CI is green and the task's "done when" check passes.
+- Hooks: on commit, ruff (backend), Prettier + ESLint (frontend), gitleaks and file hygiene run on changed files. On push, mypy, pytest, tsc and Vitest run. Never bypass them with `--no-verify`; fix the cause.
+- CI (`.github/workflows/ci.yml`) runs the same checks plus the frontend build and a full-history secret scan.
 
 ## Conventions
 
@@ -62,7 +75,7 @@ npx shadcn@latest add <component>
 - Use our own `chunks` table and SQL (TRD D3), not LangChain's PGVector store. Chunks never span pages (D5).
 - Use `import pymupdf` (the `fitz` alias is deprecated in the installed version; the TRD snippets say `fitz`, same API).
 - Never log PDF text, questions or answers; log ids, lengths, timings, scores (TRD §12).
-- Tests in `backend/tests/` with pytest-asyncio (`asyncio_mode = "auto"`); fake LLM via `GenericFakeChatModel`. Ruff line length 100.
+- pytest-asyncio runs in `asyncio_mode = "auto"`. Ruff line length 100; Prettier formats the frontend.
 
 **Frontend** (`frontend/src/`, layout in TRD §4)
 - Next.js 16 differs from older versions: see `frontend/AGENTS.md`, and read `node_modules/next/dist/docs/` before using an API you're unsure of. Route protection lives in `src/proxy.ts` (not `middleware.ts`).
@@ -71,6 +84,34 @@ npx shadcn@latest add <component>
 - shadcn/ui components live in `src/components/ui/` (style `base-nova`, Base UI primitives). Add them with the CLI, then edit freely.
 - Markdown answers via `react-markdown` + `remark-gfm`, no raw HTML (TRD §11).
 - API types in `src/types/api.ts` mirror `backend/app/schemas.py`; change both together.
+
+## Coding rules
+
+**Everywhere**
+- Clear names over comments; comments explain *why* (cite the TRD/FRD section), not *what*.
+- Small functions with one job. Keep it simple: build what the TRD asks for now, no speculative abstractions.
+- No magic values: tunables come from settings, fixed strings (error codes, `NOT_FOUND_TEXT`) are named constants.
+- Validate at the edges (Pydantic, zod) and fail loudly: no bare `except`/`except: pass`; catch specific errors, log with context, map to FRD §7 codes.
+- Keep pure logic (citation parsing, chunk splitting, prompt building) free of I/O so it is easy to unit test.
+- Delete dead code instead of commenting it out. A TODO must say why.
+
+**Python**
+- Type hints on every function (mypy clean). Pydantic models for every request/response, never raw dicts.
+- Layers: router (HTTP only) → service (logic) → DB queries. Shared things come in through `Depends`, not globals.
+- SQL uses bound parameters (`:user_id`), never f-strings. `logging`, never `print`, in `app/`.
+
+**TypeScript / React**
+- Strict TypeScript, no `any` (use `unknown` and narrow). Server Components by default; `"use client"` only where state or events are needed.
+- Small components, one per file; data fetching in hooks, components only render. TanStack Query owns server data, `useState` only UI state.
+- Every data view handles loading (skeleton), error (message + retry) and empty states, as described in the FRD.
+- Accessible by default: real buttons, labelled inputs, `aria-label` on icon buttons, keyboard reachable.
+
+## Testing
+
+- Each TRD task ships with its tests in the same branch. When fixing a bug, first write a test that reproduces it.
+- Backend (`backend/tests/`, pytest): unit tests for pure logic; API tests with `TestClient`/`httpx` against the local Supabase Postgres, a fake LLM (`GenericFakeChatModel`) and mocked storage. The must-have list is TRD §13.2.
+- Frontend (`frontend/src/**/*.test.ts(x)`, Vitest + React Testing Library, jsdom): test logic that breaks easily (`lib/sse.ts`, `lib/api.ts` 401 retry, upload states, citation chips). Query by role/label, not CSS classes. Plain layout screens are checked by hand against FRD §9.
+- Test names state the behaviour: `test_user_b_gets_404_on_user_a_document`. Arrange, act, assert; one behaviour per test.
 
 ## Status
 

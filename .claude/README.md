@@ -3,7 +3,7 @@
 | Path | What it is | Committed? |
 |---|---|---|
 | `../CLAUDE.md` | Project memory: points to `docs/` as source of truth, stack, commands, conventions | yes |
-| `settings.json` | Shared permissions: allows routine test/lint/build commands, asks before push or DB resets, blocks reading `.env` files | yes |
+| `settings.json` | Shared permissions: allows routine test, lint, format and build commands, asks before push or DB resets, blocks reading `.env` files and skipping git hooks | yes |
 | `settings.local.json` | Your personal overrides (create it if you want; git-ignored) | no |
 | `skills/` | Reusable workflows Claude can load, one folder per skill with a `SKILL.md` | yes |
 | `agents/` | Subagents with their own prompt and tools, one `.md` file each | yes |
