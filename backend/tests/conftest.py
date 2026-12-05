@@ -11,7 +11,7 @@ from app.config import Settings, get_settings
 from app.deps import get_storage
 from app.main import create_app
 from tests.db import delete_user_documents, ensure_auth_user
-from tests.fakes import FakeStorage
+from tests.fakes import FakeEmbedder, FakeStorage
 from tests.tokens import TEST_JWT_SECRET, USER_A, USER_B
 
 ALLOWED_ORIGIN = "http://localhost:3000"
@@ -34,8 +34,13 @@ def storage() -> FakeStorage:
 
 
 @pytest.fixture
-def app(settings: Settings, storage: FakeStorage) -> FastAPI:
-    app = create_app(settings)
+def embedder() -> FakeEmbedder:
+    return FakeEmbedder()
+
+
+@pytest.fixture
+def app(settings: Settings, storage: FakeStorage, embedder: FakeEmbedder) -> FastAPI:
+    app = create_app(settings, embedder=embedder)
     app.dependency_overrides[get_storage] = lambda: storage
     return app
 

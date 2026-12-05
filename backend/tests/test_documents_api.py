@@ -152,7 +152,8 @@ def test_list_marks_documents_stuck_in_processing_as_timed_out(
     doc_id = uploaded_id(client)
     run_sql(
         settings,
-        "update documents set created_at = now() - interval '11 minutes' where id = :id",
+        "update documents set status = 'processing', created_at = now() - interval '11 minutes'"
+        " where id = :id",
         {"id": doc_id},
     )
 

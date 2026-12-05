@@ -3,6 +3,8 @@
 Run: uv run uvicorn app.main:app --reload --port 8000
 """
 
+import asyncio
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -22,17 +24,32 @@ from app.middleware import (
     upload_size_middleware,
 )
 from app.routers import documents, health, usage
+from app.services.documents import sweep_all_stuck_documents
+from app.services.embeddings import Embedder, create_embedder
+from app.services.ingestion import Ingestor
 from app.services.storage import SupabasePdfStorage
 
+logger = logging.getLogger(__name__)
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+
+def create_app(settings: Settings | None = None, embedder: Embedder | None = None) -> FastAPI:
+    """`embedder` lets tests skip loading the real model."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = create_engine(settings)
-        app.state.sessionmaker = create_sessionmaker(engine)
+        sessionmaker = create_sessionmaker(engine)
+        app.state.sessionmaker = sessionmaker
+        async with sessionmaker() as session:
+            swept = await sweep_all_stuck_documents(session, settings.processing_timeout_min)
+        if swept:
+            logger.info("startup: marked %s stuck documents failed", swept)
+        ready_embedder = (
+            embedder if embedder is not None else await asyncio.to_thread(create_embedder, settings)
+        )
+        app.state.ingestor = Ingestor(sessionmaker, ready_embedder, settings)
         storage = SupabasePdfStorage.from_settings(settings)
         app.state.storage = storage
         yield

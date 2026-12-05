@@ -44,3 +44,31 @@ def encrypted_pdf() -> bytes:
     )
     doc.close()
     return data
+
+
+def image_only_pdf(pages: int = 2) -> bytes:
+    """Like a scan: each page is an image with no selectable text."""
+    doc = pymupdf.open()
+    pixmap = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 200, 200), False)
+    pixmap.clear_with(180)
+    for _ in range(pages):
+        doc.new_page().insert_image(pymupdf.Rect(72, 72, 272, 272), pixmap=pixmap)
+    data: bytes = doc.tobytes()
+    doc.close()
+    return data
+
+
+def long_text_pdf(pages: int = 2, lines_per_page: int = 40) -> bytes:
+    """Pages long enough (~3,400 characters each) to be split into several chunks."""
+    doc = pymupdf.open()
+    for page_number in range(1, pages + 1):
+        page = doc.new_page()
+        for line in range(lines_per_page):
+            page.insert_text(
+                (36, 40 + line * 18),
+                f"Page {page_number} line {line}: the warranty covers parts and labour.",
+                fontsize=9,
+            )
+    data: bytes = doc.tobytes()
+    doc.close()
+    return data

@@ -34,6 +34,32 @@ _SWEEP_STUCK_SQL = text(
 )
 
 
+# Startup variant for every user (FR-16): a restart kills in-flight ingestion tasks.
+# The only documents query without a user_id filter; it runs with no request user.
+_SWEEP_ALL_STUCK_SQL = text(
+    """
+    update public.documents
+    set status = 'failed', error_code = :error_code, error_message = :error_message
+    where status = 'processing'
+      and created_at < now() - make_interval(mins => :timeout_min)
+    """
+)
+
+
+async def sweep_all_stuck_documents(session: AsyncSession, timeout_min: int) -> int:
+    result = await session.execute(
+        _SWEEP_ALL_STUCK_SQL,
+        {
+            "timeout_min": timeout_min,
+            "error_code": ErrorCode.TIMEOUT.value,
+            "error_message": MESSAGES[ErrorCode.TIMEOUT],
+        },
+    )
+    await session.commit()
+    swept: int = getattr(result, "rowcount", 0)
+    return swept
+
+
 async def sweep_stuck_documents(session: AsyncSession, user_id: UUID, timeout_min: int) -> None:
     await session.execute(
         _SWEEP_STUCK_SQL,
@@ -93,8 +119,12 @@ async def create_document(
     settings: Settings,
     user_id: UUID,
     file: UploadFile,
-) -> Document:
-    """Validates, stores and records an upload (TRD §7.4 steps 2-7, in that order)."""
+) -> tuple[Document, bytes]:
+    """Validates, stores and records an upload (TRD §7.4 steps 2-7, in that order).
+
+    Returns the new `processing` document and the PDF bytes, which go straight to the
+    ingestion task so the file is never downloaded again (TRD §6).
+    """
     await _check_document_limit(session, user_id, settings.max_docs_per_user)
 
     # Read one byte past the limit so "exactly the limit" passes and anything more fails.
@@ -125,7 +155,7 @@ async def create_document(
         raise AppError(ErrorCode.INTERNAL_ERROR, 500) from exc
     await session.refresh(document)
     logger.info("documents: uploaded %s pages, %s bytes", page_count, len(data))
-    return document
+    return document, data
 
 
 async def _remove_quietly(storage: PdfStorage, path: str) -> None:

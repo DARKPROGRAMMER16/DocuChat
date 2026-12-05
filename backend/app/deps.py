@@ -17,6 +17,7 @@ from app.auth import AuthUser, TokenVerifier, unauthenticated
 from app.config import Settings
 from app.db import get_db
 from app.errors import AppError, ErrorCode
+from app.services.ingestion import Ingestor
 from app.services.storage import PdfStorage
 
 # auto_error=False so a missing header gets our UNAUTHENTICATED shape, not FastAPI's.
@@ -46,7 +47,13 @@ def get_storage(request: Request) -> PdfStorage:
     return storage
 
 
+def get_ingestor(request: Request) -> Ingestor:
+    ingestor: Ingestor = request.app.state.ingestor
+    return ingestor
+
+
 AppSettings = Annotated[Settings, Depends(get_settings_dep)]
+Ingestion = Annotated[Ingestor, Depends(get_ingestor)]
 Storage = Annotated[PdfStorage, Depends(get_storage)]
 DbSession = Annotated[AsyncSession, Depends(get_db)]
 
