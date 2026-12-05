@@ -452,6 +452,8 @@ interface UsageOut {
 
 **`GET /api/v1/me/usage`** → `200 UsageOut`.
 
+**`GET /api/v1/me`** → `200 {"id": "<uuid>", "email": "a@example.com" | null}`: the user behind the token. Used to check auth with curl (task 1.4) and handy for debugging tokens.
+
 ### 7.4 Documents
 
 **`GET /api/v1/documents?q=<text>`** → `200 { "items": DocumentOut[] }` newest first. Runs the stuck-document sweep for this user first (FR-16).
@@ -758,7 +760,8 @@ def verify(token: str) -> AuthUser:
 ```
 
 - Use the Supabase project's **JWT signing keys** (asymmetric) in production. Check Dashboard → Project Settings → JWT Keys; if the project still uses only the legacy HS256 secret, migrate there, or (slower) verify each token by calling `GET {SUPABASE_URL}/auth/v1/user` ([Supabase JWT docs](https://supabase.com/docs/guides/auth/jwts)).
-- `get_current_user` dependency: missing/invalid/expired token → 401 `UNAUTHENTICATED`.
+- `get_current_user` dependency: missing/invalid/expired token → 401 `UNAUTHENTICATED` (with `WWW-Authenticate: Bearer`). If the JWKS endpoint can't be reached, return 500 `INTERNAL_ERROR` instead, so a Supabase hiccup doesn't make the frontend sign the user out (FRD §4.6 signs out on 401).
+- `jwt.decode` gets a 10 s `leeway` for clock skew between Supabase and the server, and requires `sub`, `exp` and `aud`.
 
 ### 9.3 Google OAuth setup
 
