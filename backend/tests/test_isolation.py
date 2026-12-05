@@ -64,14 +64,8 @@ def test_delete_removes_storage_object_chunks_and_messages(
 ) -> None:
     doc_id = upload_as_a(client)
     params = {"d": doc_id, "u": USER_A}
-    run_sql(
-        settings,
-        """
-        insert into chunks (document_id, user_id, chunk_index, page_number, content, embedding)
-        values (:d, :u, 0, 1, 'text', array_fill(0.1::real, array[384])::extensions.vector)
-        """,
-        params,
-    )
+    # Ingestion already stored this document's chunks; add a chat message as well.
+    assert run_sql(settings, "select 1 from chunks where document_id = :d", params) != []
     run_sql(
         settings,
         "insert into messages (document_id, user_id, role, content) values (:d, :u, 'user', 'q')",

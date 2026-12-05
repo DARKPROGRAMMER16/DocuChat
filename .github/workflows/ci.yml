@@ -27,6 +27,11 @@ jobs:
       # Local Postgres with our migrations applied (same schema as `supabase start`)
       - run: npx --yes supabase@3.5.0 db start
         working-directory: .
+      # Embedding model for tests/test_embeddings.py (~130 MB); never changes (TRD §8.3).
+      - uses: actions/cache@v4
+        with:
+          path: backend/.cache/fastembed
+          key: fastembed-BAAI-bge-small-en-v1.5
       - run: uv run pytest -q
         env:
           DATABASE_URL: postgresql+asyncpg://postgres:postgres@127.0.0.1:54322/postgres

@@ -3,9 +3,9 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, File, Query, Response, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, File, Query, Response, UploadFile, status
 
-from app.deps import AppSettings, CurrentUser, DbSession, Storage, UploadRateLimit
+from app.deps import AppSettings, CurrentUser, DbSession, Ingestion, Storage, UploadRateLimit
 from app.schemas import DocumentListOut, DocumentOut, DocumentUpdateIn, SignedUrlOut
 from app.services import documents
 
@@ -34,9 +34,12 @@ async def upload_document(
     session: DbSession,
     storage: Storage,
     settings: AppSettings,
+    ingestor: Ingestion,
+    background_tasks: BackgroundTasks,
     file: Annotated[UploadFile, File()],
 ) -> DocumentOut:
-    document = await documents.create_document(session, storage, settings, user.id, file)
+    document, data = await documents.create_document(session, storage, settings, user.id, file)
+    background_tasks.add_task(ingestor.ingest, document.id, user.id, data)
     return DocumentOut.model_validate(document)
 
 

@@ -583,6 +583,12 @@ for i, page in enumerate(doc, start=1):
     yield i, text
 ```
 
+Implementation notes:
+- All batches are embedded first (keeping only the compact pgvector text per vector), then every chunk insert and the `ready` update run in one transaction, so a failure leaves no partial chunks to delete (same result as the pseudocode's cleanup step).
+- That transaction first locks the document row with `... and status = 'processing' for update`. If the user deleted it, or the sweep already marked it `TIMEOUT`, ingestion stops quietly: a timed-out document stays failed, because the user was told to re-upload it. `fail()` likewise only updates documents still `processing`.
+- The engine uses `hide_parameters=True` so DB errors never carry chunk text into logs (§12).
+- Known limit: uploads queued behind the semaphore keep their PDF bytes (≤ 20 MB each) in memory until their turn. Fine at portfolio scale with the per-user upload rate limit; re-reading from storage would avoid it if RAM gets tight.
+
 The ingestion task opens its own DB session (the request session is closed by then). On startup, run the stuck-document sweep for all users (FR-16), because a restart kills in-flight background tasks.
 
 ### 8.3 Embeddings (`services/embeddings.py`)
