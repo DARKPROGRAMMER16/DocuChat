@@ -116,4 +116,4 @@ pre-commit run --all-files --hook-stage pre-push   # type checks + unit tests
 
 ## Status
 
-Setup done through TRD §14 task 1.2: local Supabase runs with the init migration applied (tables, private `pdfs` bucket, pgvector), and the local keys are in `backend/.env` and `frontend/.env.local`. Next: task 1.3 (backend skeleton: `config.py`, `db.py`, `errors.py`, `main.py`, `/health`).
+Setup done through TRD §14 task 1.2: local Supabase runs with the init migration applied (tables, private `pdfs` bucket, pgvector), and the local keys are in `backend/.env` and `frontend/.env.local`. Task 1.3 done: backend skeleton (`config.py`, `db.py`, `errors.py`, `log_config.py`, app factory in `main.py` with CORS and `X-Request-ID`, `/health` and `/health?deep=1`). Next: task 1.4 (`auth.py`, `deps.py`, `get_current_user`).
