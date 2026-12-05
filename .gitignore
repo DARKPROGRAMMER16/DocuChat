@@ -27,3 +27,7 @@ supabase/.temp/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# RAG eval inputs and outputs (.claude/agents/rag-evaluator.md)
+backend/evals/pdfs/
+backend/evals/reports/
