@@ -8,6 +8,9 @@ import { publicEnv } from "@/lib/env";
 // route rules (protected /documents, guest-only /login and /signup).
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  // Cache-Control and friends from @supabase/ssr: responses that set auth cookies must not
+  // be cached, redirects included.
+  let authHeaders: Record<string, string> = {};
 
   const supabase = createServerClient(
     publicEnv.supabaseUrl,
@@ -25,6 +28,7 @@ export async function proxy(request: NextRequest) {
           for (const { name, value, options } of cookiesToSet) {
             response.cookies.set(name, value, options);
           }
+          authHeaders = headers;
           for (const [key, value] of Object.entries(headers)) {
             response.headers.set(key, value);
           }
@@ -48,6 +52,9 @@ export async function proxy(request: NextRequest) {
   // Keep any refreshed session cookies on the redirect too.
   for (const cookie of response.cookies.getAll()) {
     redirect.cookies.set(cookie);
+  }
+  for (const [key, value] of Object.entries(authHeaders)) {
+    redirect.headers.set(key, value);
   }
   return redirect;
 }

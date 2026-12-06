@@ -39,7 +39,8 @@ export function UserMenu({ email }: { email: string }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
-        className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        // FR-61: 44 px target around the 32 px avatar.
+        className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <Avatar>
           <AvatarFallback>{email.charAt(0).toUpperCase()}</AvatarFallback>

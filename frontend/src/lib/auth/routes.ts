@@ -11,20 +11,30 @@ export const LINK_ERROR_VALUE = "expired";
 const PROTECTED_PREFIXES = ["/documents"];
 const GUEST_ONLY_PATHS = ["/login", "/signup"];
 
+// Any origin works: it only tells us whether `next` resolves to this site or elsewhere.
+const PLACEHOLDER_ORIGIN = "http://docuchat.invalid";
+
+function resolvesHere(path: string): boolean {
+  return new URL(path, PLACEHOLDER_ORIGIN).origin === PLACEHOLDER_ORIGIN;
+}
+
 /**
- * The `next` redirect target if it is a same-site path, else the home path.
- * "//evil.com" and "/\evil.com" start with "/" but browsers treat them as other hosts.
+ * The `next` redirect target if it is a path on this site, else the home path (TRD §9.1, §12).
+ * Checked by resolving it like a browser does, before and after normalising: "//evil.com",
+ * "/\\evil.com", "/<tab>/evil.com" and "/..//evil.com" all start with "/" but end up on
+ * another host.
  */
 export function safeNextPath(next: string | null | undefined): string {
-  if (
-    !next ||
-    !next.startsWith("/") ||
-    next.startsWith("//") ||
-    next.startsWith("/\\")
-  ) {
+  if (!next || !next.startsWith("/") || !resolvesHere(next)) {
     return HOME_PATH;
   }
-  return next;
+  const url = new URL(next, PLACEHOLDER_ORIGIN);
+  const path = url.pathname + url.search + url.hash;
+  // Dot segments can collapse into "//host", so the path we return is checked too.
+  if (path.startsWith("//") || !resolvesHere(path)) {
+    return HOME_PATH;
+  }
+  return path;
 }
 
 function matchesPrefix(pathname: string, prefix: string): boolean {

@@ -7,7 +7,7 @@ import { publicEnv } from "@/lib/env";
 const READONLY_COOKIES_MESSAGE =
   "Cookies can only be modified in a Server Action or Route Handler";
 
-function isReadonlyCookiesError(error: unknown): boolean {
+export function isReadonlyCookiesError(error: unknown): boolean {
   return (
     error instanceof Error && error.message.startsWith(READONLY_COOKIES_MESSAGE)
   );
