@@ -86,4 +86,15 @@ describe("SignupForm", () => {
       "An account with this email already exists. Try logging in.",
     );
   });
+
+  it("posts if sent before the page's JavaScript runs, so fields never go in the URL", () => {
+    // A tap before hydration makes the browser submit the form itself; a GET would put the
+    // password in the URL, the history and the server log.
+    render(<SignupForm />);
+
+    const form = screen
+      .getByRole("button", { name: "Create account" })
+      .closest("form");
+    expect(form).toHaveAttribute("method", "post");
+  });
 });

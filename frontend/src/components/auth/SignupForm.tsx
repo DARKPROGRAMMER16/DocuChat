@@ -50,6 +50,9 @@ export function SignupForm() {
       <GoogleButton next={HOME_PATH} onError={setFormError} />
       <OrDivider />
       <form
+        // Before hydration the browser submits the form itself: POST keeps the fields
+        // out of the URL, history and server logs (TRD §12).
+        method="post"
         className="flex flex-col gap-4"
         onSubmit={handleSubmit(onSubmit)}
         noValidate
