@@ -9,6 +9,7 @@ import type { DocumentListItem } from "@/lib/documents";
 
 export const RENAMED_MESSAGE = "Renamed"; // FRD §7 success toasts
 export const DELETED_MESSAGE = "PDF deleted";
+export const CHAT_CLEARED_MESSAGE = "Chat cleared";
 
 function toastError(error: Error) {
   toast.error(error.message);
@@ -68,6 +69,22 @@ export function useOpenDocumentFile() {
         tab?.close();
         throw error;
       }
+    },
+    onError: toastError,
+  });
+}
+
+/** FR-43: delete every message of the PDF; the welcome state shows again. */
+export function useClearChat() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.clearMessages(id),
+    onSuccess: (_, id) => {
+      queryClient.setQueryData(queryKeys.messages(id), {
+        pages: [{ items: [], has_more: false }],
+        pageParams: [null],
+      });
+      toast.success(CHAT_CLEARED_MESSAGE);
     },
     onError: toastError,
   });

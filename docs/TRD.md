@@ -212,10 +212,12 @@ docuchat/
         │   ├── documents/ DocumentsShell.tsx, DocumentList.tsx, DocumentItem.tsx, DocumentMenu.tsx, StatusBadge.tsx,
         │   │              DocumentListSkeleton.tsx, DocumentsEmptyState.tsx, UploadButton.tsx,
         │   │              UploadDropzone.tsx, RenameDialog.tsx, DeleteDialog.tsx
-        │   └── chat/ DocumentPlaceholder.tsx (until task 2.4), ChatView.tsx, ChatHeader.tsx, MessageList.tsx, MessageBubble.tsx,
-        │             CitationChips.tsx, ChatInput.tsx, ChatEmptyState.tsx, ProcessingState.tsx, FailedState.tsx
+        │   └── chat/ ChatScreen.tsx, ChatView.tsx, ChatHeader.tsx, MessageList.tsx, UserMessage.tsx,
+        │             AssistantMessage.tsx, AssistantMarkdown.tsx, CitationChips.tsx, CopyButton.tsx,
+        │             MessageTime.tsx, ThinkingDots.tsx, ChatInput.tsx, ChatEmptyState.tsx, ChatSkeleton.tsx,
+        │             ProcessingState.tsx, FailedState.tsx, NotFoundState.tsx, LoadError.tsx, ClearChatDialog.tsx
         ├── hooks/ queryKeys.ts, useDocuments.ts, useDocumentActions.ts (rename, delete, open PDF),
-        │          useDocument.ts, useMessages.ts, useChatStream.ts, useUsage.ts, useUpload.ts
+        │          useMessages.ts, useChatStream.ts, useUsage.ts, useUpload.ts
         ├── lib/
         │   ├── env.ts            # validated NEXT_PUBLIC_* vars
         │   ├── supabase/client.ts, server.ts
@@ -225,6 +227,7 @@ docuchat/
         │   ├── api.ts            # fetch wrapper: base URL, token, error parsing, 401 retry
         │   ├── upload.ts         # XMLHttpRequest upload with progress
         │   ├── sse.ts            # POST + eventsource-parser
+        │   ├── chat.ts           # pure chat logic: citation chips, input rules, times, scroll
         │   └── utils.ts
         └── types/api.ts          # TypeScript mirrors of §7 schemas
 ```
@@ -488,7 +491,7 @@ Server steps, in order:
 
 ### 7.5 Message history
 
-**`GET /api/v1/documents/{id}/messages?limit=50&before=<message_id>`** → `200 { "items": MessageOut[], "has_more": boolean }`. Items are in chronological order (oldest first) within the page. `before` returns messages older than that message (by `created_at, id`).
+**`GET /api/v1/documents/{id}/messages?limit=50&before=<message_id>`** → `200 { "items": MessageOut[], "has_more": boolean }`. Items are in chronological order (oldest first) within the page. `before` returns messages older than that message (by `created_at, id`). An assistant placeholder that is still being written (unfinished and younger than the in-flight grace period) is left out; an older unfinished one (its stream died, e.g. a server restart) is returned with `status: "error"` so the client offers Retry.
 
 **`DELETE /api/v1/documents/{id}/messages`** → `204` (FR-43).
 
@@ -849,6 +852,7 @@ def verify(token: str) -> AuthUser:
 | `NEXT_PUBLIC_SITE_URL` | `https://docuchat.vercel.app` | Auth redirects |
 | `NEXT_PUBLIC_MAX_UPLOAD_MB` | `20` | Optional (default 20). Client pre-check only; keep equal to the backend `MAX_UPLOAD_MB` |
 | `NEXT_PUBLIC_MAX_PAGES` | `200` | Optional (default 200). Shown in the upload hint; keep equal to the backend `MAX_PAGES` |
+| `NEXT_PUBLIC_MAX_QUESTION_CHARS` | `1000` | Optional (default 1000). Chat input counter and block; keep equal to the backend `MAX_QUESTION_CHARS` |
 | `NEXT_PUBLIC_SENTRY_DSN` | `https://…` | Optional |
 
 Both apps ship a `.env.example` with every variable and no secrets. `.env*` files (except `.env.example`) are in `.gitignore`.

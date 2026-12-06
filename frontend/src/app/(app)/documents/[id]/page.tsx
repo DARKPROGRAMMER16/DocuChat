@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 
-import { DocumentPlaceholder } from "@/components/chat/DocumentPlaceholder";
+import { ChatScreen } from "@/components/chat/ChatScreen";
+import { ChatSkeleton } from "@/components/chat/ChatSkeleton";
 
-// The chat screen comes with TRD §14 task 2.4; until then the route exists so list items,
-// "open after upload" and the selected highlight work.
+// FRD §3.7. The screen reads the id from the URL, so it sits in Suspense (cacheComponents).
 export default function DocumentPage() {
   return (
-    <Suspense>
-      <DocumentPlaceholder />
+    <Suspense fallback={<ChatSkeleton />}>
+      <ChatScreen />
     </Suspense>
   );
 }
