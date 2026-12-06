@@ -1,5 +1,10 @@
 // Supabase Auth error codes → the texts in FRD §7 ("Auth (Supabase) messages").
-import { isAuthSessionMissingError } from "@supabase/supabase-js";
+import {
+  isAuthRetryableFetchError,
+  isAuthSessionMissingError,
+} from "@supabase/supabase-js";
+
+import { API_MESSAGES } from "@/lib/messages";
 
 export const AUTH_MESSAGES = {
   invalidCredentials: "Invalid email or password.",
@@ -10,7 +15,8 @@ export const AUTH_MESSAGES = {
   linkExpired: "This link is invalid or has expired. Please request a new one.",
   // FRD §7 UNAUTHENTICATED / §4.6.
   sessionExpired: "Your session expired. Please log in again.",
-  generic: "Something went wrong. Please try again.",
+  generic: API_MESSAGES.internal,
+  network: API_MESSAGES.network,
   // Success texts (FRD §3.4, §7 success toasts).
   resetLinkSent:
     "If an account exists for this email, we sent a link to reset your password.",
@@ -35,6 +41,10 @@ export function authErrorMessage(error: unknown): string {
   // No session where one is needed, e.g. /reset-password opened without a recovery link.
   if (isAuthSessionMissingError(error)) {
     return AUTH_MESSAGES.linkExpired;
+  }
+  // The request never reached Supabase (offline, wrong host) or it answered 502–504.
+  if (isAuthRetryableFetchError(error)) {
+    return AUTH_MESSAGES.network;
   }
   if (typeof error === "object" && error !== null && "code" in error) {
     const { code } = error;

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { AuthSessionMissingError } from "@supabase/supabase-js";
+import {
+  AuthRetryableFetchError,
+  AuthSessionMissingError,
+} from "@supabase/supabase-js";
 
 import { AUTH_MESSAGES, authErrorMessage } from "@/lib/auth/errors";
 
@@ -42,5 +45,12 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage(new AuthSessionMissingError())).toBe(
       AUTH_MESSAGES.linkExpired,
     );
+  });
+
+  it("says the server can't be reached when the request never got there", () => {
+    // supabase-js reports a failed fetch (offline, wrong host) as a retryable error, status 0.
+    expect(
+      authErrorMessage(new AuthRetryableFetchError("Load failed", 0)),
+    ).toBe("Can't reach the server. Check your connection.");
   });
 });

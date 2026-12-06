@@ -6,6 +6,7 @@ import { z } from "zod";
 import { AUTH_MESSAGES } from "@/lib/auth/errors";
 import { expireSession } from "@/lib/auth/session";
 import { publicEnv } from "@/lib/env";
+import { API_MESSAGES } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/client";
 import type {
   DocumentListOut,
@@ -19,11 +20,7 @@ export const API_PREFIX = "/api/v1";
 export const MESSAGES_PAGE_SIZE = 50; // FRD §6 chat history page size
 export const NETWORK_ERROR_CODE = "NETWORK_ERROR";
 
-// FRD §7: generic texts for failures that don't come with a server message.
-export const API_MESSAGES = {
-  network: "Can't reach the server. Check your connection.",
-  internal: "Something went wrong. Please try again.",
-} as const;
+export { API_MESSAGES };
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_NO_CONTENT = 204;
