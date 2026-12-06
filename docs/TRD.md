@@ -227,6 +227,7 @@ docuchat/
         │   │         session.ts (sign out + redirect when the session can't be refreshed)
         │   ├── documents.ts      # pure list logic: polling interval, upload pre-checks, search, labels
         │   ├── api.ts            # fetch wrapper: base URL, token, error parsing, 401 retry
+        │   ├── messages.ts       # FRD §7 generic texts (network, internal) shared by api.ts and auth
         │   ├── upload.ts         # XMLHttpRequest upload with progress
         │   ├── sse.ts            # POST + eventsource-parser
         │   ├── chat.ts           # pure chat logic: citation chips, input rules, times, scroll
