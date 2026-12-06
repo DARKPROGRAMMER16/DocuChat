@@ -1,8 +1,10 @@
 // Auth routing rules (FRD §3.0, TRD §9.1). Pure: shared by proxy.ts, the callback route and forms.
 
+export const LANDING_PATH = "/";
 export const DOCUMENTS_PATH = "/documents";
 export const HOME_PATH = DOCUMENTS_PATH;
 export const LOGIN_PATH = "/login";
+export const SIGNUP_PATH = "/signup";
 export const RESET_PASSWORD_PATH = "/reset-password";
 export const AUTH_CALLBACK_PATH = "/auth/callback";
 // Set on /login when an email link or OAuth code could not be exchanged.
@@ -13,7 +15,7 @@ export const SESSION_EXPIRED_PARAM = "session";
 export const SESSION_EXPIRED_VALUE = "expired";
 
 const PROTECTED_PREFIXES = ["/documents"];
-const GUEST_ONLY_PATHS = ["/login", "/signup"];
+const GUEST_ONLY_PATHS = [LOGIN_PATH, SIGNUP_PATH];
 
 // Any origin works: it only tells us whether `next` resolves to this site or elsewhere.
 const PLACEHOLDER_ORIGIN = "http://docuchat.invalid";

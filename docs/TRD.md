@@ -206,6 +206,8 @@ docuchat/
         ├── components/
         │   ├── ui/               # shadcn generated
         │   ├── providers.tsx     # QueryClientProvider, ThemeProvider, Toaster
+        │   ├── landing/ LandingHeader.tsx, HeaderActions.tsx, CurrentHeaderActions.tsx, Hero.tsx,
+        │   │            ExampleChat.tsx, HowItWorks.tsx, LandingFooter.tsx
         │   ├── layout/ TopBar.tsx, CurrentUserMenu.tsx, UserMenu.tsx, UsageIndicator.tsx, WakingBanner.tsx
         │   ├── auth/ LoginForm.tsx, SignupForm.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx,
         │   │         GoogleButton.tsx, AuthCard.tsx, FormField.tsx, PasswordInput.tsx, ...
@@ -228,6 +230,8 @@ docuchat/
         │   ├── upload.ts         # XMLHttpRequest upload with progress
         │   ├── sse.ts            # POST + eventsource-parser
         │   ├── chat.ts           # pure chat logic: citation chips, input rules, times, scroll
+        │   ├── listHeadingFocus.ts # focus "My PDFs" after a delete (FR-62)
+        │   ├── site.ts           # public links (GitHub)
         │   └── utils.ts
         └── types/api.ts          # TypeScript mirrors of §7 schemas
 ```

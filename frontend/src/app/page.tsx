@@ -1,11 +1,24 @@
-// Placeholder until the landing page (TRD §14 task 2.6).
-export default function Home() {
+import type { Metadata } from "next";
+
+import { Hero } from "@/components/landing/Hero";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { LandingFooter } from "@/components/landing/LandingFooter";
+import { LandingHeader } from "@/components/landing/LandingHeader";
+
+export const metadata: Metadata = {
+  title: "DocuChat · Chat with any PDF",
+};
+
+// FRD §3.1 landing page.
+export default function LandingPage() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-      <h1 className="text-3xl font-semibold tracking-tight">DocuChat</h1>
-      <p className="max-w-sm text-muted-foreground">
-        Chat with your PDFs and get answers with page citations.
-      </p>
-    </main>
+    <>
+      <LandingHeader />
+      <main className="flex flex-1 flex-col">
+        <Hero />
+        <HowItWorks />
+      </main>
+      <LandingFooter />
+    </>
   );
 }

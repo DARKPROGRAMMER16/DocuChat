@@ -38,7 +38,7 @@ describe("UserMenu", () => {
     expect(await screen.findByText("ana@example.com")).toBeInTheDocument();
   });
 
-  it("clears cached data and goes to login on log out", async () => {
+  it("clears cached data and goes to the landing page on log out", async () => {
     vi.mocked(signOut).mockResolvedValue(null);
     const queryClient = new QueryClient();
     queryClient.setQueryData(["documents"], [{ id: "doc-1" }]);
@@ -47,7 +47,8 @@ describe("UserMenu", () => {
     await clickLogOut();
 
     expect(queryClient.getQueryData(["documents"])).toBeUndefined();
-    expect(router.replace).toHaveBeenCalledWith("/login");
+    // PRD AC4: logging out returns to the landing page.
+    expect(router.replace).toHaveBeenCalledWith("/");
   });
 
   it("keeps the user signed in when log out fails", async () => {

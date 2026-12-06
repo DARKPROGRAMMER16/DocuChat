@@ -58,10 +58,11 @@ Protected routes redirect to `/login?next=<path>` when there is no session. Logg
 |---|---|
 | Header | Logo "DocuChat" (left). "Log in" (ghost button) and "Get started" (primary) on the right. If logged in, a single "Go to my PDFs" button. |
 | Hero | Headline: "Chat with any PDF." Sub-line: "Upload a document, ask questions, get answers with page references." Primary button "Get started free" → `/signup`. |
+| Example | Under the hero, a static picture of one question, an answer and its citation chip (not interactive). |
 | How it works | Three cards: 1 Upload, 2 Ask, 3 Get cited answers. |
 | Footer | "Built with Next.js, FastAPI, LangChain and open models." GitHub link. |
 
-Mobile: one column, buttons full width.
+Mobile: one column, hero button full width.
 
 ### 3.2 Sign up `/signup` (US-01)
 

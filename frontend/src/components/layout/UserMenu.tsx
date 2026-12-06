@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/lib/auth/actions";
-import { LOGIN_PATH } from "@/lib/auth/routes";
+import { LANDING_PATH } from "@/lib/auth/routes";
 import { UsageIndicator } from "@/components/layout/UsageIndicator";
 
 // FRD §3.5 avatar menu: email (read only), usage and "Log out".
@@ -32,7 +32,7 @@ export function UserMenu({ email }: { email: string }) {
     }
     // FR-05: logging out also clears cached data of this user.
     queryClient.clear();
-    router.replace(LOGIN_PATH);
+    router.replace(LANDING_PATH); // PRD AC4
     router.refresh();
   }
 
