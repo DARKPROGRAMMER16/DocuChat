@@ -208,7 +208,8 @@ docuchat/
         │   ├── providers.tsx     # QueryClientProvider, ThemeProvider, Toaster
         │   ├── landing/ LandingHeader.tsx, HeaderActions.tsx, CurrentHeaderActions.tsx, Hero.tsx,
         │   │            ExampleChat.tsx, HowItWorks.tsx, LandingFooter.tsx
-        │   ├── layout/ TopBar.tsx, CurrentUserMenu.tsx, UserMenu.tsx, UsageIndicator.tsx, WakingBanner.tsx
+        │   ├── layout/ TopBar.tsx, CurrentUserMenu.tsx, UserMenu.tsx, ThemeChoice.tsx, UsageIndicator.tsx,
+        │   │          WakingBanner.tsx
         │   ├── auth/ LoginForm.tsx, SignupForm.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx,
         │   │         GoogleButton.tsx, AuthCard.tsx, FormField.tsx, PasswordInput.tsx, ...
         │   ├── documents/ DocumentsShell.tsx, DocumentList.tsx, DocumentItem.tsx, DocumentMenu.tsx, StatusBadge.tsx,
