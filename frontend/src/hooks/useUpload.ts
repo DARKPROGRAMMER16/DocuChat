@@ -15,6 +15,10 @@ import {
 import { uploadDocument } from "@/lib/upload";
 import type { DocumentOut, UsageOut } from "@/types/api";
 
+// Temporary ids only need to be unique in this tab. Not crypto.randomUUID(): it exists only in
+// secure contexts, and testing from a phone uses http://<LAN IP>.
+let uploadCount = 0;
+
 /**
  * FRD §4.3 upload flow: client pre-checks, a temporary "Uploading n%" item at the top of the
  * list, replaced by the real document on 202 or removed (with a toast) on error.
@@ -40,7 +44,7 @@ export function useUpload() {
       }
 
       const temp: UploadingDocument = {
-        id: `upload-${crypto.randomUUID()}`,
+        id: `upload-${++uploadCount}`,
         title: titleFromFileName(file.name),
         status: "uploading",
         progress: 0,

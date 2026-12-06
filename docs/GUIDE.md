@@ -984,6 +984,7 @@ Run the **FRD §9 acceptance checklist** on your Vercel URL, on your laptop **an
 | Answer always "couldn't find" | Similarity too strict, wrong embeddings, or the right passage is not retrieved | Check scores in LangSmith or `backend/evals/reports/`; try `MIN_SIMILARITY=0.35` or a higher `TOP_K` |
 | Next.js ignores new env values | Env read only at start | Stop and rerun `npm run dev` |
 | CORS error in browser | Origin mismatch | `CORS_ORIGINS` must equal the site URL exactly |
+| Phone shows "Blocked cross-origin request to Next.js dev resource" | Dev server only trusts `localhost` | Already allowed for LAN IPs in `next.config.ts`; restart `npm run dev`. Then follow "Testing on a phone" below |
 | Render first request slow | Free tier sleeping | Normal; wait ~1 min |
 | Groq `model_decommissioned` | Model retired | Pick a current one from https://console.groq.com/docs/models, update `GROQ_MODEL` |
 
@@ -995,6 +996,14 @@ cd backend && uv run uvicorn app.main:app --reload --port 8000      # tab 1
 cd frontend && npm run dev                                          # tab 2
 ```
 **Shut down:** `Ctrl + C` in both tabs, then `supabase stop`.
+
+**Testing on a phone over Wi-Fi (local stack).** The phone's browser can't use `localhost` or `127.0.0.1`: those mean the phone itself. Use the Mac's LAN IP (`ipconfig getifaddr en0`, e.g. `192.168.1.2`) everywhere the browser connects:
+1. `frontend/.env.local`: `NEXT_PUBLIC_SUPABASE_URL=http://192.168.1.2:54321` and `NEXT_PUBLIC_API_URL=http://192.168.1.2:8000`.
+2. `backend/.env`: add the phone's origin to CORS, `CORS_ORIGINS=http://localhost:3000,http://192.168.1.2:3000`.
+3. Start the backend on all interfaces: `uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`, then restart `npm run dev`.
+4. On the phone (same Wi-Fi), open `http://192.168.1.2:3000`. Use the same address on the Mac, so both share one login.
+
+`next.config.ts` already allows private LAN addresses for the dev server (`allowedDevOrigins`). Over plain `http` the page isn't a secure context, so **Copy** shows an error there; it works on the deployed HTTPS site. Email links (password reset) still point to `localhost:3000`, so open them on the Mac. Put the two env files back to `localhost` when you're done, or the app breaks when the Mac's IP changes.
 
 ---
 
