@@ -14,7 +14,8 @@ MAX_RANGE_PAGES = 20
 # A short bracket, then the page list inside it: [p. 4], [p.4], [p. 4, 6], [p. 4-6], [p. 4–6].
 # Models also copy the context label (prompts.format_context) into citations, as in
 # [p. 4, Source 1] or [Source 1 | p. 4], so other parts of the bracket are ignored.
-_BRACKET = re.compile(r"\[([^\[\]]{1,80})\]")
+# gpt-oss (production, TRD §3.3) writes full-width lenticular brackets instead: 【p. 5】.
+_BRACKET = re.compile(r"[\[【]([^\[\]【】]{1,80})[\]】]")
 _PAGE_LIST = re.compile(r"(?:^|[\s,;|])p\.?\s*(\d+(?:\s*[-–,]\s*\d+)*)(?=\s*(?:$|[,;|]))")
 _PART = re.compile(r"(\d+)(?:\s*[-–]\s*(\d+))?")
 _WHITESPACE = re.compile(r"\s+")
