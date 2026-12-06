@@ -11,6 +11,7 @@
 - [ ] The task's "done when" check from TRD §14 passes (describe it below)
 - [ ] Tests added or updated (TRD §13.2), and `pytest` / `npm test` pass
 - [ ] Lint, format and type checks pass (pre-commit and pre-push hooks)
+- [ ] `trd-reviewer` run on the branch; each finding fixed or explained below
 
 <!-- Commands you ran, curl output, or screenshots for UI changes -->
 
