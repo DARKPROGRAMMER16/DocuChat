@@ -9,6 +9,11 @@ import {
   toApiError,
 } from "@/lib/api";
 import { expireSession } from "@/lib/auth/session";
+import {
+  getServerStatus,
+  resetServerStatusForTests,
+  WAKING_AFTER_MS,
+} from "@/lib/serverWake";
 
 const auth = vi.hoisted(() => ({
   getSession: vi.fn(),
@@ -175,5 +180,21 @@ describe("shouldRetryQuery", () => {
     ["a third failure", new ApiError("INTERNAL_ERROR", 503, "x"), 2, false],
   ])("%s → %s", (_, error, failures, expected) => {
     expect(shouldRetryQuery(failures, error)).toBe(expected);
+  });
+});
+
+describe("apiFetch and the waking banner", () => {
+  it("marks the server as waking while a request is pending for over 4 s", async () => {
+    vi.useFakeTimers();
+    resetServerStatusForTests();
+    auth.getSession.mockResolvedValue({ data: { session: null } });
+    fetchMock.mockReturnValue(new Promise(() => {}));
+
+    void apiFetch("/documents");
+    await vi.advanceTimersByTimeAsync(WAKING_AFTER_MS);
+
+    expect(getServerStatus()).toBe("waking");
+    resetServerStatusForTests();
+    vi.useRealTimers();
   });
 });

@@ -7,6 +7,7 @@ import { AUTH_MESSAGES } from "@/lib/auth/errors";
 import { expireSession } from "@/lib/auth/session";
 import { publicEnv } from "@/lib/env";
 import { API_MESSAGES } from "@/lib/messages";
+import { trackRequest } from "@/lib/serverWake";
 import { createClient } from "@/lib/supabase/client";
 import type {
   DocumentListOut,
@@ -104,10 +105,10 @@ async function send(
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
   try {
-    return await fetch(`${publicEnv.apiUrl}${API_PREFIX}${path}`, {
-      ...init,
-      headers,
-    });
+    // Resolves at the response headers, so a streaming answer only counts until it starts.
+    return await trackRequest(
+      fetch(`${publicEnv.apiUrl}${API_PREFIX}${path}`, { ...init, headers }),
+    );
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError")
       throw error;
