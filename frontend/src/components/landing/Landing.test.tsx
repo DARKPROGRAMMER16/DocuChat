@@ -65,4 +65,13 @@ describe("landing page (FRD §3.1)", () => {
     );
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
+
+  it("links to the privacy page from the footer", () => {
+    render(<LandingFooter />);
+
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute(
+      "href",
+      "/privacy",
+    );
+  });
 });

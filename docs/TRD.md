@@ -197,6 +197,7 @@ docuchat/
         │   │   ├── forgot-password/page.tsx
         │   │   └── reset-password/page.tsx
         │   ├── auth/callback/route.ts
+        │   ├── privacy/page.tsx  # FRD §3.1a, static (Google OAuth publishing needs it)
         │   └── (app)/
         │       ├── layout.tsx    # TopBar, WakingBanner
         │       └── documents/
@@ -208,6 +209,7 @@ docuchat/
         │   ├── providers.tsx     # QueryClientProvider, ThemeProvider, Toaster
         │   ├── landing/ LandingHeader.tsx, HeaderActions.tsx, CurrentHeaderActions.tsx, Hero.tsx,
         │   │            ExampleChat.tsx, HowItWorks.tsx, LandingFooter.tsx
+        │   ├── legal/ PrivacyPolicy.tsx
         │   ├── layout/ TopBar.tsx, CurrentUserMenu.tsx, UserMenu.tsx, ThemeChoice.tsx, UsageIndicator.tsx,
         │   │          WakingBanner.tsx, ServerWarmUp.tsx (silent /health ping on landing and auth pages)
         │   ├── auth/ LoginForm.tsx, SignupForm.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx,
