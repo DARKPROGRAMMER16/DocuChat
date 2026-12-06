@@ -10,11 +10,13 @@ import { createClient } from "@/lib/supabase/client";
 import type {
   DocumentListOut,
   DocumentOut,
+  MessageListOut,
   SignedUrlOut,
   UsageOut,
 } from "@/types/api";
 
 export const API_PREFIX = "/api/v1";
+export const MESSAGES_PAGE_SIZE = 50; // FRD §6 chat history page size
 export const NETWORK_ERROR_CODE = "NETWORK_ERROR";
 
 // FRD §7: generic texts for failures that don't come with a server message.
@@ -174,4 +176,19 @@ export const api = {
   getDocumentFileUrl: (id: string) =>
     apiJson<SignedUrlOut>(`/documents/${encodeURIComponent(id)}/file`),
   getUsage: () => apiJson<UsageOut>("/me/usage"),
+  // TRD §7.5.
+  listMessages: (id: string, before: string | null, signal?: AbortSignal) => {
+    const params = new URLSearchParams({ limit: String(MESSAGES_PAGE_SIZE) });
+    if (before) params.set("before", before);
+    return apiJson<MessageListOut>(
+      `/documents/${encodeURIComponent(id)}/messages?${params}`,
+      {
+        signal,
+      },
+    );
+  },
+  clearMessages: (id: string) =>
+    apiEmpty(`/documents/${encodeURIComponent(id)}/messages`, {
+      method: "DELETE",
+    }),
 };

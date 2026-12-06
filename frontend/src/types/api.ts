@@ -87,3 +87,8 @@ export interface ErrorBody {
 export interface ErrorResponse {
   error: ErrorBody;
 }
+
+export interface MessageIn {
+  content: string;
+  retry_of: string | null;
+}

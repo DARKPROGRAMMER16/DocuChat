@@ -18,6 +18,8 @@ const publicEnvSchema = z.object({
   maxUploadMb: optionalPositiveInt(20),
   // Display only (drop zone hint); the server enforces MAX_PAGES.
   maxPages: optionalPositiveInt(200),
+  // Input counter and block (FRD §3.7); the server enforces MAX_QUESTION_CHARS.
+  maxQuestionChars: optionalPositiveInt(1000),
 });
 
 export const publicEnv = publicEnvSchema.parse({
@@ -27,4 +29,5 @@ export const publicEnv = publicEnvSchema.parse({
   apiUrl: process.env.NEXT_PUBLIC_API_URL,
   maxUploadMb: process.env.NEXT_PUBLIC_MAX_UPLOAD_MB,
   maxPages: process.env.NEXT_PUBLIC_MAX_PAGES,
+  maxQuestionChars: process.env.NEXT_PUBLIC_MAX_QUESTION_CHARS,
 });

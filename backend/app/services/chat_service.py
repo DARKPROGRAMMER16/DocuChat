@@ -57,8 +57,9 @@ async def list_messages(
     stmt = select(Message).where(
         Message.document_id == document_id,
         Message.user_id == user_id,
-        # A reply still being written isn't history yet; the client shows its own stream.
-        ~_unfinished_reply(),
+        # A reply still being written isn't history yet; the client shows its own stream. An
+        # older unfinished one was abandoned (server restart) and shows as failed, with Retry.
+        ~_in_flight_reply(),
     )
     if before is not None:
         cursor = await _owned_message(session, user_id, document_id, before)
@@ -124,6 +125,14 @@ def _unfinished_reply() -> ColumnElement[bool]:
     return and_(Message.status == "error", Message.latency_ms.is_(None))
 
 
+def _in_flight_reply() -> ColumnElement[bool]:
+    """An unfinished placeholder young enough that its stream may still be running."""
+    return and_(
+        _unfinished_reply(),
+        Message.created_at > func.now() - timedelta(seconds=IN_FLIGHT_GRACE_S),
+    )
+
+
 async def _retried_user_message(
     session: AsyncSession, user_id: UUID, document_id: UUID, message_id: UUID
 ) -> Message:
@@ -141,13 +150,7 @@ async def _retried_user_message(
     )
     if answered is not None:
         raise AppError(ErrorCode.VALIDATION_ERROR, 422, details={"retry_of": "already answered"})
-    streaming = await session.scalar(
-        select(Message.id).where(
-            *replies,
-            _unfinished_reply(),
-            Message.created_at > func.now() - timedelta(seconds=IN_FLIGHT_GRACE_S),
-        )
-    )
+    streaming = await session.scalar(select(Message.id).where(*replies, _in_flight_reply()))
     if streaming is not None:
         raise AppError(ErrorCode.VALIDATION_ERROR, 422, details={"retry_of": "still answering"})
     await session.execute(

@@ -364,3 +364,34 @@ def test_history_hides_a_reply_that_is_still_being_written(
     )
 
     assert [m["role"] for m in history(client, doc_id)["items"]] == ["user"]
+
+
+def test_history_shows_an_abandoned_reply_as_failed_so_it_can_be_retried(
+    make_client: Any, settings: Settings
+) -> None:
+    # A placeholder whose stream never finished (server restarted mid-answer) and is older
+    # than the in-flight grace period: it must show as "error", or the question would sit in
+    # history with no answer and no Retry (FRD §4.4).
+    client = make_client()
+    doc_id = ready_document(client)
+    user_message_id = parse_sse(ask(client, doc_id).text)[0][1]["user_message_id"]
+    run_sql(
+        settings,
+        "update messages set status = 'error', content = '', latency_ms = null,"
+        " created_at = now() - interval '1 hour' where reply_to = :id",
+        {"id": user_message_id},
+    )
+    run_sql(
+        settings,
+        "update messages set created_at = now() - interval '61 minutes' where id = :id",
+        {"id": user_message_id},
+    )
+
+    items = history(client, doc_id)["items"]
+
+    assert [(m["role"], m["status"]) for m in items] == [
+        ("user", "complete"),
+        ("assistant", "error"),
+    ]
+    retried = ask(client, doc_id, "again", retry_of=user_message_id)
+    assert retried.status_code == 200
