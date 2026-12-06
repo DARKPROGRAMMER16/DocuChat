@@ -863,33 +863,22 @@ That's the "done when" for TRD task 3.2: the same question answered by both prov
 Render runs your backend inside Docker.
 
 **Do this:**
-1. Create `backend/Dockerfile` with the content from **TRD §16.2**.
-2. Create `backend/.dockerignore`:
-   ```
-   .venv
-   .env
-   .cache
-   __pycache__
-   tests
-   scripts
-   ```
-3. Build and run it locally:
+1. `backend/Dockerfile` and `backend/.dockerignore` are in the repo (TRD §16.2). The image holds only the locked packages, `app/` and the embedding model; `.env`, tests, scripts and evals stay out.
+2. Build and run it locally, limited to the 512 MB a Render free instance has:
    ```bash
    cd backend
    docker build -t docuchat-api .
-   docker run --rm -p 8000:8000 --env-file .env \
+   docker run --rm --memory=512m -p 8000:8000 --env-file .env \
      -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
      -e SUPABASE_URL=http://host.docker.internal:54321 \
      -e DATABASE_URL=postgresql+asyncpg://postgres:postgres@host.docker.internal:54322/postgres \
+     -e FASTEMBED_CACHE_DIR=/app/models \
      docuchat-api
    ```
 
-**What it does:** packages Python, your code and the embedding model into one image. Inside Docker, `localhost` means "the container itself", so we point it at `host.docker.internal`, which means "my Mac".
+**What it does:** packages Python, your code and the embedding model into one image. Inside Docker, `localhost` means "the container itself", so we point it at `host.docker.internal`, which means "my Mac". `FASTEMBED_CACHE_DIR=/app/models` is where the model is baked in; your `.env` probably says `.cache/fastembed`, which the container can't write to, so it would fail at startup.
 
-**Check it worked:** `curl localhost:8000/health` returns ok. Commit and push:
-```bash
-cd .. && git add . && git commit -m "Dockerfile" && git push
-```
+**Check it worked:** `curl localhost:8000/health` returns ok, `curl "localhost:8000/health?deep=1"` shows `"db":"ok"`, and `docker stats` stays well under 512 MB while a PDF is processed (about 400 MB at peak).
 
 **Common errors:**
 - `uv.lock not found` / `--frozen` error → run `uv lock` in `backend/`, commit `uv.lock`, rebuild.
@@ -901,7 +890,7 @@ cd .. && git add . && git commit -m "Dockerfile" && git push
 3. Settings:
    - **Root Directory:** `backend`
    - **Language / Runtime:** Docker
-   - **Region:** same as Supabase (for example Singapore if Supabase is in Mumbai/Singapore)
+   - **Region:** the Render region closest to your Supabase project (Singapore for an Asia Pacific project such as Seoul)
    - **Instance Type:** Free
    - **Health Check Path:** `/health` (under Advanced)
 4. **Environment Variables:** add every variable from TRD §10.1, using the **Production** column. The important differences from your laptop:
@@ -923,7 +912,7 @@ FIRST_TOKEN_TIMEOUT_S=15
 LANGSMITH_PROJECT=docuchat-prod
 LOG_LEVEL=INFO
 ```
-   (Tip: Render has "Add from .env" where you can paste many lines at once.)
+   (Tip: Render has "Add from .env" where you can paste many lines at once. If you paste from your local `.env`, make sure `FASTEMBED_CACHE_DIR` ends up as `/app/models`, or delete it so the image default applies: the local value `.cache/fastembed` makes startup fail.)
 5. Click **Deploy**. Watch the logs.
 
 **Check it worked:** open `https://<your-service>.onrender.com/health` → `{"status":"ok"...}`, and `/health?deep=1` shows `"db":"ok"`.

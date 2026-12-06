@@ -27,7 +27,9 @@ logger = logging.getLogger(__name__)
 SEPARATORS = ["\n\n", "\n", ". ", "? ", "! ", "; ", ", ", " ", ""]
 MIN_CHUNK_CHARS = 30  # non-whitespace; drops lone page numbers and headers (TRD §8.1)
 MIN_DOCUMENT_TEXT_CHARS = 100  # below this the PDF is treated as scanned (FR-14)
-EMBEDDING_BATCH_SIZE = 32
+# FastEmbed's working memory grows with the batch: 32 chunks added ~390 MB and OOM-killed the
+# 512 MB Render free instance (TRD §16.2); 8 adds ~100 MB at the same speed (measured 2026-12-06).
+EMBEDDING_BATCH_SIZE = 8
 CHARS_PER_TOKEN = 4
 
 _HYPHENATED_BREAK = re.compile(r"-\n(?=[a-z])")
