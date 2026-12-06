@@ -27,7 +27,8 @@ export function UploadButton({ onFile, disabled = false }: UploadButtonProps) {
         onClick={() => inputRef.current?.click()}
         disabled={disabled}
         aria-label="Upload PDF"
-        className="min-h-11 min-[380px]:min-h-9"
+        // FR-61: icon-only under 380 px, still 44 px wide.
+        className="min-w-11"
       >
         <UploadIcon aria-hidden />
         <span className="hidden min-[380px]:inline">Upload PDF</span>

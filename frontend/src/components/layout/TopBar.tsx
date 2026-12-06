@@ -10,7 +10,10 @@ import { HOME_PATH } from "@/lib/auth/routes";
 export function TopBar() {
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b px-4">
-      <Link href={HOME_PATH} className="text-lg font-semibold tracking-tight">
+      <Link
+        href={HOME_PATH}
+        className="flex min-h-11 items-center text-lg font-semibold tracking-tight"
+      >
         DocuChat
       </Link>
       <div className="flex items-center gap-3">

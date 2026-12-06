@@ -2,7 +2,7 @@
 
 import { RefreshCwIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { DocumentItem } from "@/components/documents/DocumentItem";
 import { DocumentListSkeleton } from "@/components/documents/DocumentListSkeleton";
@@ -16,6 +16,7 @@ import { useUpload } from "@/hooks/useUpload";
 import { useUsage } from "@/hooks/useUsage";
 import { docLimitMessage, documentPath, filterByTitle } from "@/lib/documents";
 import { publicEnv } from "@/lib/env";
+import { focusListHeadingIfRequested } from "@/lib/listHeadingFocus";
 
 // Below this width the list and the chat are separate screens (FRD §3.6).
 const SINGLE_PANE_QUERY = "(max-width: 1023.98px)";
@@ -29,6 +30,13 @@ export function DocumentList() {
   const upload = useUpload();
   const [query, setQuery] = useState("");
   const titleId = useId();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // After deleting the open PDF on mobile, the list shows again once the app is back on
+  // /documents; take the pending focus request then (FR-62, lib/listHeadingFocus.ts).
+  useEffect(() => {
+    focusListHeadingIfRequested(headingRef.current);
+  }, [pathname]);
 
   const items = documents.data ?? [];
   const visible = filterByTitle(items, query);
@@ -56,7 +64,14 @@ export function DocumentList() {
       className="flex min-h-0 flex-1 flex-col gap-3 p-4"
     >
       <div className="flex items-center justify-between gap-2">
-        <h1 id={titleId} className="text-xl font-semibold tracking-tight">
+        {/* Focusable from script only: the landing spot after a delete (FR-62). */}
+        <h1
+          ref={headingRef}
+          id={titleId}
+          data-document-list-heading=""
+          tabIndex={-1}
+          className="text-xl font-semibold tracking-tight outline-none"
+        >
           My PDFs
         </h1>
         {uploadButton}

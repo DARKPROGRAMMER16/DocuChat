@@ -46,4 +46,19 @@ describe("AssistantMarkdown", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("b")).toBeNull();
   });
+
+  it("lets keyboard users reach wide tables and code blocks to scroll them", () => {
+    render(
+      <AssistantMarkdown
+        text={"| A | B |\n|---|---|\n| 1 | 2 |\n\n```\nconst x = 1;\n```"}
+      />,
+    );
+
+    for (const name of ["Table", "Code block"]) {
+      expect(screen.getByRole("region", { name })).toHaveAttribute(
+        "tabindex",
+        "0",
+      );
+    }
+  });
 });

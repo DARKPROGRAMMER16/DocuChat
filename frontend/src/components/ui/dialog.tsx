@@ -65,7 +65,8 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
+                // FR-61: 28 px button, 44 px touch target.
+                className="absolute top-2 right-2 after:absolute after:-inset-2"
                 size="icon-sm"
               />
             }

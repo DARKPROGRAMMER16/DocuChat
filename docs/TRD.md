@@ -876,7 +876,8 @@ Both apps ship a `.env.example` with every variable and no secrets. `.env*` file
   ```
   `useChatStream` keeps the in-progress assistant text in local state (append on `token`), and on `done` writes the final message into the `["messages", id]` cache and invalidates `["usage"]`.
 - **Layout:** `documents/layout.tsx` renders `DocumentsShell`: `<DocumentList/>` + `{children}` side by side at `lg:`; below that, the list fills the screen on `/documents` and `{children}` on `/documents/[id]` (chosen with `useSelectedLayoutSegment`). The list is mounted once: two copies (one per breakpoint) hydrate at different times and break hydration. Use `h-dvh`, `pb-[env(safe-area-inset-bottom)]`.
-- **Markdown:** `react-markdown` with `remark-gfm`; override `a` to render a `<span>`; no raw HTML.
+- **Touch targets and focus (FR-61, FR-62):** below `lg` (the mobile layout) the shadcn `Button` text sizes, `Input` and dropdown items are at least 44 px tall (`max-lg:min-h-11`, `h-11 lg:h-8`); small icon buttons and chips keep their look and get a 44 px hit area from an absolutely positioned `::after`. Base UI dialogs trap focus and return it to the trigger; after a delete, the trigger is gone, so focus goes to the "My PDFs" heading (`tabIndex={-1}`): the dialog asks for it (`lib/listHeadingFocus.ts`) and focuses it at once if it is shown, otherwise (mobile, deleting from the chat) the list focuses it when navigation back to `/documents` shows it.
+- **Markdown:** `react-markdown` with `remark-gfm`; override `a` to render a `<span>` and `img` to render its alt text; no raw HTML. Tables and code blocks scroll sideways inside a focusable region (`role="region"`, `tabIndex={0}`) so keyboard users can scroll them.
 - **Waking banner:** on app load call `GET /health`; if it doesn't answer in 4 s, show the banner and retry every 5 s up to 90 s.
 - **Metadata:** `viewport` with `width=device-width, initial-scale=1, viewport-fit=cover`; app title "DocuChat"; favicon.
 

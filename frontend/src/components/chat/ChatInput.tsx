@@ -88,7 +88,7 @@ export function ChatInput({
           placeholder={placeholder}
           aria-label="Question"
           aria-describedby={showCharCounter(value) ? counterId : undefined}
-          className="max-h-40 min-h-0 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent"
+          className="max-h-40 min-h-11 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 lg:min-h-0 dark:bg-transparent"
         />
         {streaming ? (
           <Button
