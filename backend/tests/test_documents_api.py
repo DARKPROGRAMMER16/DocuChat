@@ -1,6 +1,6 @@
 """Documents API (TRD §7.4, FRD FR-10 to FR-20) with real Postgres and fake storage."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Any
 from uuid import UUID
 
@@ -13,7 +13,14 @@ from app.errors import MESSAGES, ErrorCode
 from app.services.storage import object_path
 from tests.db import run_sql
 from tests.fakes import FakeStorage
-from tests.pdfs import TEXT_FILE, encrypted_pdf, text_pdf
+from tests.pdfs import (
+    CORRUPT_PDF,
+    EMPTY_PDF,
+    TEXT_FILE,
+    blank_pages_pdf,
+    encrypted_pdf,
+    text_pdf,
+)
 from tests.tokens import USER_A, auth_header, make_token
 
 pytestmark = pytest.mark.usefixtures("users")
@@ -60,11 +67,39 @@ def test_upload_rejects_non_pdf_with_415(client: TestClient, storage: FakeStorag
     assert storage.objects == {}
 
 
-def test_upload_rejects_encrypted_pdf(client: TestClient) -> None:
-    response = upload(client, encrypted_pdf())
+@pytest.mark.parametrize(
+    ("make_pdf", "code", "message"),
+    [
+        (
+            encrypted_pdf,
+            ErrorCode.PDF_ENCRYPTED,
+            "This PDF is password-protected. Remove the password and try again.",
+        ),
+        (lambda: CORRUPT_PDF, ErrorCode.PDF_CORRUPT, "This PDF looks damaged and can't be opened."),
+        (lambda: EMPTY_PDF, ErrorCode.EMPTY_PDF, "This PDF has no pages."),
+        (
+            lambda: blank_pages_pdf(201),
+            ErrorCode.TOO_MANY_PAGES,
+            "This PDF has 201 pages. The limit is 200.",
+        ),
+    ],
+)
+def test_upload_rejects_unreadable_pdf_with_422_and_stores_nothing(
+    client: TestClient,
+    storage: FakeStorage,
+    settings: Settings,
+    make_pdf: Callable[[], bytes],
+    code: ErrorCode,
+    message: str,
+) -> None:
+    response = upload(client, make_pdf())
 
     assert response.status_code == 422
-    assert response.json()["error"]["code"] == ErrorCode.PDF_ENCRYPTED
+    error = response.json()["error"]
+    assert (error["code"], error["message"]) == (code, message)
+    assert storage.objects == {}
+    rows = run_sql(settings, "select 1 from documents where user_id = :u", {"u": USER_A})
+    assert rows == []
 
 
 def test_upload_rejects_file_over_size_limit(app: FastAPI, settings: Settings) -> None:
