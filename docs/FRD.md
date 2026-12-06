@@ -94,7 +94,7 @@ Same layout. Google button, email, password, "Log in" button, "Forgot password?"
 | Element | Desktop | Mobile |
 |---|---|---|
 | Top bar | Logo, usage indicator ("3/10 PDFs · 12/50 questions today"), avatar menu | Logo, avatar menu. Usage shown inside avatar menu. |
-| Avatar menu | Email (read only), usage, "Log out" | Same |
+| Avatar menu | Email (read only), usage, "Theme" (System / Light / Dark), "Log out" | Same |
 | Server waking banner | Thin yellow bar: "Waking up the server, this can take up to a minute…" shown when an API call has been pending for over 4 s or when `/health` fails on first load and is being retried. | Same |
 
 ### 3.6 My PDFs dashboard `/documents` (US-05 to US-10, US-17)
@@ -294,7 +294,7 @@ Supabase refreshes tokens automatically. If any API call returns 401, the client
 | FR-60 | Layout works from 360 px width with no horizontal scroll. Two-pane layout at ≥1024 px. | US-19 |
 | FR-61 | Touch targets at least 44 × 44 px on mobile. | US-19 |
 | FR-62 | All icon buttons have `aria-label`s. Dialogs trap focus. The message list is an `aria-live="polite"` region. | NFR |
-| FR-63 | Respects `prefers-color-scheme` (light and dark via Tailwind `dark:` classes). No manual toggle in v1. | NFR |
+| FR-63 | Follows `prefers-color-scheme` by default (light and dark via Tailwind `dark:` classes). The avatar menu offers Theme: System / Light / Dark; the choice is kept in this browser (`localStorage`) and also applies to the landing and auth pages. | NFR |
 
 ---
 

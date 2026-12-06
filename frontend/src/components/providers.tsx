@@ -17,7 +17,7 @@ export function Providers({ children }: { children: ReactNode }) {
   );
 
   return (
-    // FRD FR-63: follow prefers-color-scheme, no manual toggle in v1.
+    // FRD FR-63: follow prefers-color-scheme unless the user picks a theme in the avatar menu.
     <ThemeProvider
       attribute="class"
       defaultTheme="system"
