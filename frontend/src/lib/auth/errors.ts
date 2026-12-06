@@ -8,6 +8,8 @@ export const AUTH_MESSAGES = {
   weakPassword: "Password must be at least 8 characters.",
   rateLimited: "You're going a bit fast. Try again in a few seconds.",
   linkExpired: "This link is invalid or has expired. Please request a new one.",
+  // FRD §7 UNAUTHENTICATED / §4.6.
+  sessionExpired: "Your session expired. Please log in again.",
   generic: "Something went wrong. Please try again.",
   // Success texts (FRD §3.4, §7 success toasts).
   resetLinkSent:

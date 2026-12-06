@@ -200,8 +200,8 @@ docuchat/
         │   └── (app)/
         │       ├── layout.tsx    # TopBar, WakingBanner
         │       └── documents/
-        │           ├── layout.tsx        # two-pane on desktop
-        │           ├── page.tsx          # list (mobile) / empty right pane (desktop)
+        │           ├── layout.tsx        # DocumentsShell: two panes on desktop, one screen on mobile
+        │           ├── page.tsx          # empty right pane (desktop)
         │           └── [id]/page.tsx     # chat
         ├── components/
         │   ├── ui/               # shadcn generated
@@ -209,15 +209,19 @@ docuchat/
         │   ├── layout/ TopBar.tsx, CurrentUserMenu.tsx, UserMenu.tsx, UsageIndicator.tsx, WakingBanner.tsx
         │   ├── auth/ LoginForm.tsx, SignupForm.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx,
         │   │         GoogleButton.tsx, AuthCard.tsx, FormField.tsx, PasswordInput.tsx, ...
-        │   ├── documents/ DocumentList.tsx, DocumentItem.tsx, StatusBadge.tsx,
-        │   │              UploadButton.tsx, UploadDropzone.tsx, RenameDialog.tsx, DeleteDialog.tsx
-        │   └── chat/ ChatView.tsx, ChatHeader.tsx, MessageList.tsx, MessageBubble.tsx,
+        │   ├── documents/ DocumentsShell.tsx, DocumentList.tsx, DocumentItem.tsx, DocumentMenu.tsx, StatusBadge.tsx,
+        │   │              DocumentListSkeleton.tsx, DocumentsEmptyState.tsx, UploadButton.tsx,
+        │   │              UploadDropzone.tsx, RenameDialog.tsx, DeleteDialog.tsx
+        │   └── chat/ DocumentPlaceholder.tsx (until task 2.4), ChatView.tsx, ChatHeader.tsx, MessageList.tsx, MessageBubble.tsx,
         │             CitationChips.tsx, ChatInput.tsx, ChatEmptyState.tsx, ProcessingState.tsx, FailedState.tsx
-        ├── hooks/ useDocuments.ts, useDocument.ts, useMessages.ts, useChatStream.ts, useUsage.ts, useUpload.ts
+        ├── hooks/ queryKeys.ts, useDocuments.ts, useDocumentActions.ts (rename, delete, open PDF),
+        │          useDocument.ts, useMessages.ts, useChatStream.ts, useUsage.ts, useUpload.ts
         ├── lib/
         │   ├── env.ts            # validated NEXT_PUBLIC_* vars
         │   ├── supabase/client.ts, server.ts
-        │   ├── auth/ routes.ts (redirect rules, safe `next`), callback.ts, actions.ts, errors.ts, schemas.ts
+        │   ├── auth/ routes.ts (redirect rules, safe `next`), callback.ts, actions.ts, errors.ts, schemas.ts,
+        │   │         session.ts (sign out + redirect when the session can't be refreshed)
+        │   ├── documents.ts      # pure list logic: polling interval, upload pre-checks, search, labels
         │   ├── api.ts            # fetch wrapper: base URL, token, error parsing, 401 retry
         │   ├── upload.ts         # XMLHttpRequest upload with progress
         │   ├── sse.ts            # POST + eventsource-parser
@@ -843,6 +847,8 @@ def verify(token: str) -> AuthUser:
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` | Safe for the browser |
 | `NEXT_PUBLIC_API_URL` | `https://docuchat-api.onrender.com` | No trailing slash |
 | `NEXT_PUBLIC_SITE_URL` | `https://docuchat.vercel.app` | Auth redirects |
+| `NEXT_PUBLIC_MAX_UPLOAD_MB` | `20` | Optional (default 20). Client pre-check only; keep equal to the backend `MAX_UPLOAD_MB` |
+| `NEXT_PUBLIC_MAX_PAGES` | `200` | Optional (default 200). Shown in the upload hint; keep equal to the backend `MAX_PAGES` |
 | `NEXT_PUBLIC_SENTRY_DSN` | `https://…` | Optional |
 
 Both apps ship a `.env.example` with every variable and no secrets. `.env*` files (except `.env.example`) are in `.gitignore`.
@@ -851,7 +857,7 @@ Both apps ship a `.env.example` with every variable and no secrets. `.env*` file
 
 ## 11. Frontend implementation notes
 
-- **Data fetching:** TanStack Query keys: `["documents"]`, `["document", id]`, `["messages", id]`, `["usage"]`. `useDocuments` sets `refetchInterval: 2000` while any item is `processing` (10 s after 5 minutes), otherwise `false`.
+- **Data fetching:** TanStack Query keys: `["documents"]`, `["document", id]`, `["messages", id]`, `["usage"]`. `useDocuments` sets `refetchInterval: 2000` while any item is `processing` (10 s after 5 minutes), otherwise `false`. Only the list is polled, so a screen showing one document's status (the chat screen) reads it from the `["documents"]` cache. Queries retry network errors and 5xx (twice), never 4xx (`shouldRetryQuery` in `lib/api.ts`).
 - **Upload with progress:** `lib/upload.ts` uses `XMLHttpRequest` (fetch has no upload progress) with `upload.onprogress`. Insert an optimistic item into the `["documents"]` cache with a temporary id and `uploading` state; replace it on 202, remove it on error.
 - **Streaming:** `lib/sse.ts`:
   ```ts
@@ -865,7 +871,7 @@ Both apps ship a `.env.example` with every variable and no secrets. `.env*` file
   for (;;) { const { value, done } = await reader.read(); if (done) break; parser.feed(value); }
   ```
   `useChatStream` keeps the in-progress assistant text in local state (append on `token`), and on `done` writes the final message into the `["messages", id]` cache and invalidates `["usage"]`.
-- **Layout:** `documents/layout.tsx` renders `<DocumentList/>` + `{children}` side by side at `lg:` and only `{children}` on smaller screens, with the list page rendering the list itself on mobile. Use `h-dvh`, `pb-[env(safe-area-inset-bottom)]`.
+- **Layout:** `documents/layout.tsx` renders `DocumentsShell`: `<DocumentList/>` + `{children}` side by side at `lg:`; below that, the list fills the screen on `/documents` and `{children}` on `/documents/[id]` (chosen with `useSelectedLayoutSegment`). The list is mounted once: two copies (one per breakpoint) hydrate at different times and break hydration. Use `h-dvh`, `pb-[env(safe-area-inset-bottom)]`.
 - **Markdown:** `react-markdown` with `remark-gfm`; override `a` to render a `<span>`; no raw HTML.
 - **Waking banner:** on app load call `GET /health`; if it doesn't answer in 4 s, show the banner and retry every 5 s up to 90 s.
 - **Metadata:** `viewport` with `width=device-width, initial-scale=1, viewport-fit=cover`; app title "DocuChat"; favicon.

@@ -9,6 +9,8 @@ import { AUTH_MESSAGES } from "@/lib/auth/errors";
 import {
   LINK_ERROR_PARAM,
   LINK_ERROR_VALUE,
+  SESSION_EXPIRED_PARAM,
+  SESSION_EXPIRED_VALUE,
   safeNextPath,
 } from "@/lib/auth/routes";
 
@@ -29,11 +31,14 @@ async function LoginFormFromParams({
   const params = await searchParams;
   const next = safeNextPath(firstValue(params.next));
   const linkExpired = firstValue(params[LINK_ERROR_PARAM]) === LINK_ERROR_VALUE;
+  const sessionExpired =
+    firstValue(params[SESSION_EXPIRED_PARAM]) === SESSION_EXPIRED_VALUE;
 
   return (
     <LoginForm
       next={next}
       initialError={linkExpired ? AUTH_MESSAGES.linkExpired : null}
+      notice={sessionExpired ? AUTH_MESSAGES.sessionExpired : null}
     />
   );
 }
