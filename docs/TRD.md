@@ -744,7 +744,8 @@ The rewrite call uses the same provider order without streaming (`ainvoke`, time
 
 ```
 cited_pages = every page inside each [p. …] bracket: "[p. 4, 6]" → {4, 6}, "[p. 4-6]" → {4, 5, 6}
-              (a range wider than 20 pages keeps only its two ends)
+              (a range wider than 20 pages keeps only its two ends); the context label may be
+              copied in ("[Source 1 | p. 4]"), and gpt-oss writes full-width brackets ("【p. 4】")
 if is_not_found(answer): return []
 chosen = [h for h in hits if h.page in cited_pages] or hits
 dedupe by page (keep the highest score per page), sort by page
@@ -927,7 +928,7 @@ Rate limiting uses the `limits` package (`MovingWindowRateLimiter` + `MemoryStor
   3. Ingestion marks `NO_TEXT` for the image-only PDF.
   4. Retrieval returns the page containing a known fact (real FastEmbed model).
   5. Below-threshold query returns the not-found text and never calls the LLM.
-  6. Citation parsing (`[p. 4]`, `[p.4]`, `[p. 4, 6]`).
+  6. Citation parsing (`[p. 4]`, `[p.4]`, `[p. 4, 6]`, `【p. 4】`).
   7. SSE event order: `start → token+ → citations → done`.
   8. Fallback: primary fake raises, fallback fake answers.
   9. Daily limit and `retry_of` not double counting.

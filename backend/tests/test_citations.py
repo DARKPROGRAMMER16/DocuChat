@@ -31,6 +31,10 @@ HITS = [
         ("See [Source 3, p. 6].", {6}),
         ("A source label alone [Source 1] is not a page.", set()),
         ("[Source 12 | p. 3]", {3}),
+        # gpt-oss (Groq, OpenRouter) writes full-width brackets (provider check 2026-12-06).
+        ("The eyes were sapphires【p. 5】.", {5}),
+        ("Sapphires【Source 1 | p. 5】 again【p. 8】.", {5, 8}),
+        ("Mixed [p. 4] and 【p. 6】.", {4, 6}),
     ],
 )
 def test_cited_pages_are_parsed(answer: str, pages: set[int]) -> None:
@@ -77,3 +81,9 @@ def test_scores_are_rounded_to_three_decimals() -> None:
     [citation] = select_citations("[p. 9]", [Hit(1, 9, "text", 0.123456)])
 
     assert citation.score == 0.123
+
+
+def test_full_width_citation_selects_only_that_page() -> None:
+    citations = select_citations("It is 30 days【p. 6】.", HITS)
+
+    assert [c.page for c in citations] == [6]
