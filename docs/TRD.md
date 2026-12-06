@@ -544,8 +544,8 @@ Client stop: the browser aborts the fetch. The server detects the disconnect (`a
 | Query instruction | `"Represent this sentence for searching relevant passages: "` prepended to **queries only** | Recommended by BGE for retrieval |
 | Embedding batch size | 32 | RAM-friendly |
 | Similarity | cosine (`<=>`), score = 1 − distance | |
-| `TOP_K` | 5 | ~1,250 tokens of context; fits free-tier token limits |
-| `MIN_SIMILARITY` | 0.30 | Below this the passage is treated as irrelevant. Tune with real PDFs (log scores in LangSmith). |
+| `TOP_K` | 8 | ~2,000 tokens of context; fits free-tier token limits. Raised from 5 after the §8.8 eval: correct page 20/21 vs 17/21, with right passages often ranked 6th to 8th |
+| `MIN_SIMILARITY` | 0.40 | A floor for clearly irrelevant passages, not the main "not found" mechanism. In the §8.8 eval, bge-small scored off-topic questions 0.40–0.59 and near-topic ones 0.52–0.71, overlapping answerable ones (0.48–0.80), so no threshold separates them; the prompt (FR-38) produces almost every "not found". Raise only with a larger eval set. |
 | `HISTORY_MESSAGES` | 6 (last 3 exchanges, `complete` or `stopped` only) | Follow-ups without blowing up the prompt |
 | Answer model temperature | 0.1 | Factual |
 | Answer `max_tokens` | 1024 | |
@@ -736,7 +736,7 @@ snippet = collapse_whitespace(h.content)[:300] (+ "…" if cut)
 
 ### 8.8 Quality checks to run by hand (log in LangSmith)
 
-Use 3 test PDFs (a contract, a research paper, a manual) with 10 questions each, including 3 that are not answerable. Target: ≥ 8/10 correct with correct page; 3/3 "not found" for unanswerable questions. Adjust `MIN_SIMILARITY` and `TOP_K` based on the scores you see.
+Use 3 test PDFs (a contract, a research paper, a manual) with 10 questions each, including 3 that are not answerable. Target: ≥ 8/10 correct with correct page; 3/3 "not found" for unanswerable questions. Adjust `MIN_SIMILARITY` and `TOP_K` based on the scores you see. The questions live in `backend/evals/cases.jsonl` (PDFs in `backend/evals/pdfs/`, git-ignored); `backend/evals/run_eval.py` runs them against the local backend (token in `EVAL_TOKEN`) and writes results to `backend/evals/reports/` (git-ignored), including the raw top-k scores before the threshold.
 
 ---
 
@@ -810,7 +810,7 @@ def verify(token: str) -> AuthUser:
 | `FASTEMBED_CACHE_DIR` | `.cache/fastembed` | `/app/models` | Baked into the Docker image |
 | `HF_TOKEN` | | only if `hf_api` | **Secret** |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | `1000` / `200` | same | |
-| `TOP_K` / `MIN_SIMILARITY` | `5` / `0.30` | same | |
+| `TOP_K` / `MIN_SIMILARITY` | `8` / `0.40` | same | |
 | `HISTORY_MESSAGES` | `6` | `6` | |
 | `FIRST_TOKEN_TIMEOUT_S` | `60` | `15` | Local models can be slow to load |
 | `MAX_UPLOAD_MB` / `MAX_PAGES` | `20` / `200` | same | |

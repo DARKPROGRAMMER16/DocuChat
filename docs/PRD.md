@@ -32,7 +32,7 @@ If the answer is not in the PDF, DocuChat says so honestly instead of making som
  You upload a PDF ──► DocuChat reads it and splits it into small passages
                        and remembers what each passage is about
                                      │
- You ask a question ──► DocuChat finds the 5 passages that best match
+ You ask a question ──► DocuChat finds the 8 passages that best match
                        your question
                                      │
                        An AI model writes an answer using ONLY those

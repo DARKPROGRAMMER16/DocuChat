@@ -27,7 +27,7 @@ REWRITE_TEMPERATURE = 0.0
 REWRITE_MAX_TOKENS = 128
 REWRITE_TIMEOUT_S = 10.0
 PROVIDER_REQUEST_TIMEOUT_S = 60.0
-OLLAMA_CONTEXT_TOKENS = 8192  # Ollama's default context is too small for 5 passages + history
+OLLAMA_CONTEXT_TOKENS = 8192  # Ollama's default context is too small for TOP_K passages + history
 
 ModelFactory = Callable[[LlmProvider, bool], BaseChatModel]
 

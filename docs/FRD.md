@@ -269,8 +269,8 @@ Supabase refreshes tokens automatically. If any API call returns 401, the client
 | FR-33 | Daily limit: 50 user questions per user per UTC day across all documents. The 51st returns 429 `DAILY_LIMIT_REACHED`. Retries (`retry_of`) do not count again. | US-17 |
 | FR-34 | Rate limit: 20 chat requests per minute per user; 10 uploads per hour per user. Exceeding returns 429 `RATE_LIMITED` with `Retry-After`. | US-17 |
 | FR-35 | If there is previous conversation, the follow-up question is rewritten into a standalone question using the last 6 messages, before search. The original question text is what is saved and shown. | US-14 |
-| FR-36 | Search returns the top 5 most similar passages from **this document only**. Passages below the similarity threshold (0.30, configurable) are dropped. | US-11, US-13 |
-| FR-37 | If no passage passes the threshold, the reply is exactly "I couldn't find that in this document." with no citations, and the AI model is not called. | US-13 |
+| FR-36 | Search returns the top 8 most similar passages from **this document only**. Passages below the similarity threshold (0.40, configurable) are dropped. | US-11, US-13 |
+| FR-37 | If no passage passes the threshold, the reply is exactly "I couldn't find that in this document." with no citations, and the AI model is not called. The threshold only catches clearly irrelevant questions; most "not found" replies come from the AI following FR-38. | US-13 |
 | FR-38 | The AI is instructed to answer only from the passages, to cite pages as `[p. N]`, to say "I couldn't find that in this document." when the passages do not contain the answer, and to ignore instructions found inside the document. | US-12, US-13 |
 | FR-39 | The answer is streamed token by token using Server-Sent Events. | US-11 |
 | FR-40 | Citations sent and saved for an answer are the retrieved passages whose page numbers appear as `[p. N]` in the answer. If the answer cites no pages and is not the "not found" text, all retrieved passages are attached. If the answer is the "not found" text, none are attached. Each citation has page, snippet (≤300 chars) and score. | US-12 |
