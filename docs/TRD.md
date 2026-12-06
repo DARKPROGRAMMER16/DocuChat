@@ -197,6 +197,7 @@ docuchat/
         │   │   ├── forgot-password/page.tsx
         │   │   └── reset-password/page.tsx
         │   ├── auth/callback/route.ts
+        │   ├── privacy/page.tsx  # FRD §3.1a, static (Google OAuth publishing needs it)
         │   └── (app)/
         │       ├── layout.tsx    # TopBar, WakingBanner
         │       └── documents/
@@ -208,8 +209,9 @@ docuchat/
         │   ├── providers.tsx     # QueryClientProvider, ThemeProvider, Toaster
         │   ├── landing/ LandingHeader.tsx, HeaderActions.tsx, CurrentHeaderActions.tsx, Hero.tsx,
         │   │            ExampleChat.tsx, HowItWorks.tsx, LandingFooter.tsx
+        │   ├── legal/ PrivacyPolicy.tsx
         │   ├── layout/ TopBar.tsx, CurrentUserMenu.tsx, UserMenu.tsx, ThemeChoice.tsx, UsageIndicator.tsx,
-        │   │          WakingBanner.tsx
+        │   │          WakingBanner.tsx, ServerWarmUp.tsx (silent /health ping on landing and auth pages)
         │   ├── auth/ LoginForm.tsx, SignupForm.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx,
         │   │         GoogleButton.tsx, AuthCard.tsx, FormField.tsx, PasswordInput.tsx, ...
         │   ├── documents/ DocumentsShell.tsx, DocumentList.tsx, DocumentItem.tsx, DocumentMenu.tsx, StatusBadge.tsx,
@@ -220,7 +222,7 @@ docuchat/
         │             MessageTime.tsx, ThinkingDots.tsx, ChatInput.tsx, ChatEmptyState.tsx, ChatSkeleton.tsx,
         │             ProcessingState.tsx, FailedState.tsx, NotFoundState.tsx, LoadError.tsx, ClearChatDialog.tsx
         ├── hooks/ queryKeys.ts, useDocuments.ts, useDocumentActions.ts (rename, delete, open PDF),
-        │          useMessages.ts, useChatStream.ts, useUsage.ts, useUpload.ts
+        │          useMessages.ts, useChatStream.ts, useUsage.ts, useUpload.ts, useServerStatus.ts
         ├── lib/
         │   ├── env.ts            # validated NEXT_PUBLIC_* vars
         │   ├── supabase/client.ts, server.ts
@@ -229,6 +231,7 @@ docuchat/
         │   ├── documents.ts      # pure list logic: polling interval, upload pre-checks, search, labels
         │   ├── api.ts            # fetch wrapper: base URL, token, error parsing, 401 retry
         │   ├── messages.ts       # FRD §7 generic texts (network, internal) shared by api.ts and auth
+        │   ├── serverWake.ts     # waking-banner state: slow requests, /health check on load
         │   ├── upload.ts         # XMLHttpRequest upload with progress
         │   ├── sse.ts            # POST + eventsource-parser
         │   ├── chat.ts           # pure chat logic: citation chips, input rules, times, scroll
@@ -885,7 +888,7 @@ Both apps ship a `.env.example` with every variable and no secrets. `.env*` file
 - **Layout:** `documents/layout.tsx` renders `DocumentsShell`: `<DocumentList/>` + `{children}` side by side at `lg:`; below that, the list fills the screen on `/documents` and `{children}` on `/documents/[id]` (chosen with `useSelectedLayoutSegment`). The list is mounted once: two copies (one per breakpoint) hydrate at different times and break hydration. Use `h-dvh`, `pb-[env(safe-area-inset-bottom)]`.
 - **Touch targets and focus (FR-61, FR-62):** below `lg` (the mobile layout) the shadcn `Button` text sizes, `Input` and dropdown items are at least 44 px tall (`max-lg:min-h-11`, `h-11 lg:h-8`); small icon buttons and chips keep their look and get a 44 px hit area from an absolutely positioned `::after`. Base UI dialogs trap focus and return it to the trigger; after a delete, the trigger is gone, so focus goes to the "My PDFs" heading (`tabIndex={-1}`): the dialog asks for it (`lib/listHeadingFocus.ts`) and focuses it at once if it is shown, otherwise (mobile, deleting from the chat) the list focuses it when navigation back to `/documents` shows it.
 - **Markdown:** `react-markdown` with `remark-gfm`; override `a` to render a `<span>` and `img` to render its alt text; no raw HTML. Tables and code blocks scroll sideways inside a focusable region (`role="region"`, `tabIndex={0}`) so keyboard users can scroll them.
-- **Waking banner:** on app load call `GET /health`; if it doesn't answer in 4 s, show the banner and retry every 5 s up to 90 s.
+- **Waking banner:** on each entry to the app (protected pages; one check at a time) call `GET /health`; if it doesn't answer in 4 s, show the banner and retry every 5 s up to 90 s, then show "Can't reach the server" (FRD §7), which stays until a request gets an answer (a 502/503/504 from Render's proxy doesn't count). Any `apiFetch` call pending for over 4 s (until its response headers, so a streaming answer only counts until it starts) also shows it; uploads don't. When the server answers again, queries on screen that failed meanwhile are refetched. The landing and auth pages ping `/health` silently so the free Render backend (§16.2) is usually awake by the time the user logs in. State lives in `lib/serverWake.ts`.
 - **Metadata:** `viewport` with `width=device-width, initial-scale=1, viewport-fit=cover`; app title "DocuChat"; favicon.
 
 ---

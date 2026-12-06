@@ -60,9 +60,13 @@ Protected routes redirect to `/login?next=<path>` when there is no session. Logg
 | Hero | Headline: "Chat with any PDF." Sub-line: "Upload a document, ask questions, get answers with page references." Primary button "Get started free" → `/signup`. |
 | Example | Under the hero, a static picture of one question, an answer and its citation chip (not interactive). |
 | How it works | Three cards: 1 Upload, 2 Ask, 3 Get cited answers. |
-| Footer | "Built with Next.js, FastAPI, LangChain and open models." GitHub link. |
+| Footer | "Built with Next.js, FastAPI, LangChain and open models." "Privacy" link (`/privacy`) and GitHub link. |
 
 Mobile: one column, hero button full width.
+
+### 3.1a Privacy page `/privacy`
+
+Public, static. Plain-language privacy policy (Google requires one to publish the OAuth app): what is stored (account email, PDFs and their text, questions and answers, daily usage counts), that only the owner can see their documents, which services process data (Supabase, Render, Vercel, Groq and OpenRouter for answers, LangSmith and Sentry when enabled), no ads or selling, how to delete (delete a PDF removes its file, text and chat; account deletion on request via GitHub), a "demo project, don't upload sensitive documents" note and the date it was last updated. Header: logo linking to `/`.
 
 ### 3.2 Sign up `/signup` (US-01)
 

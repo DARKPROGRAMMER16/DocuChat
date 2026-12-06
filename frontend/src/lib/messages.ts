@@ -3,4 +3,6 @@
 export const API_MESSAGES = {
   network: "Can't reach the server. Check your connection.",
   internal: "Something went wrong. Please try again.",
+  // FRD §3.5 server waking banner.
+  waking: "Waking up the server, this can take up to a minute…",
 } as const;
