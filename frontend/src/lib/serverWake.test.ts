@@ -120,6 +120,22 @@ describe("checkServerOnLoad", () => {
     expect(seen).toEqual(["waking", "ok"]);
   });
 
+  it("stops checking once any API request is answered, even if /health is blocked", async () => {
+    // Browser shields (e.g. Brave) can block /health while the API itself answers.
+    const ping = vi.fn(async () => false);
+    const seen: string[] = [];
+    subscribeServerStatus(() => seen.push(getServerStatus()));
+
+    const done = checkServerOnLoad(ping);
+    await vi.advanceTimersByTimeAsync(0);
+    await trackRequest(Promise.resolve(new Response("{}", { status: 200 })));
+    await vi.advanceTimersByTimeAsync(HEALTH_GIVE_UP_MS);
+    await done;
+
+    expect(ping).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual(["waking", "ok"]);
+  });
+
   it("gives up after 90 s and says the server can't be reached", async () => {
     const done = checkServerOnLoad(async () => false);
 

@@ -15,6 +15,8 @@ export type ServerStatus = "ok" | "waking" | "unreachable";
 let slowRequests = 0;
 let health: ServerStatus = "ok";
 let healthCheckStarted = false;
+// Counts real answers, so the /health loop can stop once the API is known to be up.
+let answeredRequests = 0;
 const listeners = new Set<() => void>();
 
 function emit(): void {
@@ -63,7 +65,10 @@ export function trackRequest<T>(request: Promise<T>): Promise<T> {
       finish();
       const gatewayError =
         value instanceof Response && GATEWAY_STATUSES.has(value.status);
-      if (!gatewayError) setHealth("ok");
+      if (!gatewayError) {
+        answeredRequests += 1;
+        setHealth("ok");
+      }
       return value;
     },
     (error: unknown) => {
@@ -148,7 +153,11 @@ async function pollHealth(
   now: () => number,
 ): Promise<void> {
   const deadline = now() + HEALTH_GIVE_UP_MS;
+  const answeredBefore = answeredRequests;
+  // Browser shields (e.g. Brave) can block /health while the API answers: an answer ends it.
+  const apiAnswered = () => answeredRequests > answeredBefore;
   for (;;) {
+    if (apiAnswered()) return;
     const remaining = deadline - now();
     if (remaining <= 0) {
       setHealth("unreachable");
@@ -158,6 +167,7 @@ async function pollHealth(
       setHealth("ok");
       return;
     }
+    if (apiAnswered()) return;
     setHealth("waking");
     await sleep(Math.min(HEALTH_RETRY_MS, Math.max(0, deadline - now())));
   }
@@ -166,6 +176,7 @@ async function pollHealth(
 /** Tests only: module state outlives a test otherwise. */
 export function resetServerStatusForTests(): void {
   slowRequests = 0;
+  answeredRequests = 0;
   health = "ok";
   healthCheckStarted = false;
   listeners.clear();
