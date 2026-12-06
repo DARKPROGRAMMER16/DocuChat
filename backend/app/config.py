@@ -44,8 +44,8 @@ class Settings(BaseSettings):
 
     chunk_size: int = 1000
     chunk_overlap: int = 200
-    top_k: int = 5
-    min_similarity: float = 0.30
+    top_k: int = 8
+    min_similarity: float = 0.40
     history_messages: int = 6
     first_token_timeout_s: float = 60
 

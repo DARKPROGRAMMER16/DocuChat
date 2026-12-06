@@ -439,8 +439,8 @@ HF_TOKEN=
 # RAG settings
 CHUNK_SIZE=1000
 CHUNK_OVERLAP=200
-TOP_K=5
-MIN_SIMILARITY=0.30
+TOP_K=8
+MIN_SIMILARITY=0.40
 HISTORY_MESSAGES=6
 FIRST_TOKEN_TIMEOUT_S=60
 
@@ -981,7 +981,7 @@ Run the **FRD §9 acceptance checklist** on your Vercel URL, on your laptop **an
 | `401` from backend | Token expired or wrong secret | New token (5.8); match `SUPABASE_JWT_SECRET` |
 | Upload stuck on Processing | Error in ingestion | Read the backend Terminal / Render logs |
 | `NO_TEXT` error | Scanned PDF (only images) | Expected; v1 doesn't do OCR |
-| Answer always "couldn't find" | Similarity too strict or wrong embeddings | Check scores in LangSmith; try `MIN_SIMILARITY=0.25` |
+| Answer always "couldn't find" | Similarity too strict, wrong embeddings, or the right passage is not retrieved | Check scores in LangSmith or `backend/evals/reports/`; try `MIN_SIMILARITY=0.35` or a higher `TOP_K` |
 | Next.js ignores new env values | Env read only at start | Stop and rerun `npm run dev` |
 | CORS error in browser | Origin mismatch | `CORS_ORIGINS` must equal the site URL exactly |
 | Render first request slow | Free tier sleeping | Normal; wait ~1 min |
