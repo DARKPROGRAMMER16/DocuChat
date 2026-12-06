@@ -13,7 +13,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useDeleteDocument } from "@/hooks/useDocumentActions";
-import { documentPath, DOCUMENTS_PATH } from "@/lib/documents";
+import {
+  documentPath,
+  DOCUMENTS_PATH,
+  LIST_HEADING_SELECTOR,
+} from "@/lib/documents";
+import {
+  focusListHeadingIfRequested,
+  requestListHeadingFocus,
+} from "@/lib/listHeadingFocus";
 import type { DocumentOut } from "@/types/api";
 
 type DeleteDialogProps = {
@@ -31,10 +39,17 @@ export function DeleteDialog({
   const router = useRouter();
   const pathname = usePathname();
   const remove = useDeleteDocument();
+  // The menu button that opened this dialog is deleted with the PDF (FR-62): focus the list
+  // heading now if it is shown, or let the list do it once navigation shows it (mobile).
+  const finalFocus = () =>
+    !focusListHeadingIfRequested(
+      window.document.querySelector<HTMLElement>(LIST_HEADING_SELECTOR),
+    );
 
   function confirm() {
     remove.mutate(document.id, {
       onSuccess: () => {
+        requestListHeadingFocus();
         onOpenChange(false);
         if (pathname === documentPath(document.id))
           router.replace(DOCUMENTS_PATH);
@@ -44,7 +59,7 @@ export function DeleteDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent finalFocus={finalFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle className="break-words">{`Delete "${document.title}"?`}</AlertDialogTitle>
           <AlertDialogDescription>

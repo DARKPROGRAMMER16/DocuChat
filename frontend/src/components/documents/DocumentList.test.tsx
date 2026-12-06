@@ -7,11 +7,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DocumentList } from "@/components/documents/DocumentList";
 import { queryKeys } from "@/hooks/queryKeys";
 import { api, ApiError } from "@/lib/api";
+import { requestListHeadingFocus } from "@/lib/listHeadingFocus";
 import type { DocumentOut } from "@/types/api";
 
+const navigation = vi.hoisted(() => ({ pathname: "/documents/d2" }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  usePathname: () => "/documents/d2",
+  usePathname: () => navigation.pathname,
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/lib/api", async (importOriginal) => {
@@ -22,6 +24,7 @@ vi.mock("@/lib/api", async (importOriginal) => {
       listDocuments: vi.fn(),
       getUsage: vi.fn(),
       getDocumentFileUrl: vi.fn(),
+      deleteDocument: vi.fn(),
     },
   };
 });
@@ -55,6 +58,7 @@ function renderList() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  navigation.pathname = "/documents/d2";
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -171,6 +175,48 @@ describe("DocumentList", () => {
       { id: "ready-d1" },
     );
     expect(toast.success).toHaveBeenCalledTimes(1);
+  });
+  it("moves focus to the list heading after deleting from an item's own menu", async () => {
+    // The menu button that opened the dialog is gone, so focus must not fall to <body>.
+    const user = userEvent.setup();
+    vi.mocked(api.listDocuments).mockResolvedValue({
+      items: [doc({ id: "d1" }), doc({ id: "d3", title: "Thesis" })],
+    });
+    vi.mocked(api.deleteDocument).mockResolvedValue(undefined);
+    renderList();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Actions for Thesis" }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    await user.click(await screen.findByRole("button", { name: "Delete" }));
+
+    await vi.waitFor(() =>
+      expect(screen.getByRole("heading", { name: "My PDFs" })).toHaveFocus(),
+    );
+    expect(screen.queryByText("Thesis")).not.toBeInTheDocument();
+  });
+
+  it("focuses the heading once navigation shows the list after a delete from the chat", async () => {
+    // Mobile: deleting from the chat header closes the dialog while the list is still hidden;
+    // the request waits until the app is back on /documents.
+    vi.mocked(api.listDocuments).mockResolvedValue({ items: [doc({})] });
+    const { rerender } = render(
+      <QueryClientProvider client={queryClient}>
+        <DocumentList />
+      </QueryClientProvider>,
+    );
+    const heading = await screen.findByRole("heading", { name: "My PDFs" });
+    requestListHeadingFocus();
+
+    navigation.pathname = "/documents";
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <DocumentList />
+      </QueryClientProvider>,
+    );
+
+    await vi.waitFor(() => expect(heading).toHaveFocus());
   });
 });
 

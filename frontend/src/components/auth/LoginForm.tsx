@@ -80,7 +80,8 @@ export function LoginForm({
           labelAction={
             <Link
               href="/forgot-password"
-              className="text-sm underline-offset-4 hover:underline"
+              // FR-61: a 44 px target on mobile; links inside sentences stay inline.
+              className="inline-flex items-center text-sm underline-offset-4 hover:underline max-lg:min-h-11"
             >
               Forgot password?
             </Link>

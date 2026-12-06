@@ -10,6 +10,9 @@ const PDF_MIME = "application/pdf";
 const BYTES_PER_MB = 1024 * 1024;
 export const PDF_ACCEPT = `${PDF_MIME},${PDF_EXTENSION}`;
 
+/** The list's "My PDFs" heading: where focus goes when the control that had it is deleted. */
+export const LIST_HEADING_SELECTOR = "[data-document-list-heading]";
+
 // TRD §11 / FRD §4.3: poll every 2 s while something is processing, every 10 s after 5 minutes.
 export const POLL_FAST_MS = 2_000;
 export const POLL_SLOW_MS = 10_000;
