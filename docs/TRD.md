@@ -745,8 +745,8 @@ Use 3 test PDFs (a contract, a research paper, a manual) with 10 questions each,
 ### 9.1 Frontend
 
 - `lib/supabase/client.ts`: `createBrowserClient(NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)`.
-- `lib/supabase/server.ts`: `createServerClient` with Next.js `cookies()`.
-- `src/proxy.ts`: refreshes the session cookie on each request (standard `@supabase/ssr` pattern, calling `supabase.auth.getUser()`), redirects unauthenticated requests for `/documents/**` to `/login?next=…`, and redirects authenticated users away from `/login` and `/signup`.
+- `lib/supabase/server.ts`: `createServerClient` with Next.js `cookies()`. It first awaits `connection()` from `next/server`: the app runs with `cacheComponents`, and auth must never be prerendered (supabase-js reads `Date.now()`). Components that use it render inside `<Suspense>`.
+- `src/proxy.ts`: refreshes the session cookie on each request (standard `@supabase/ssr` pattern, calling `supabase.auth.getUser()`), redirects unauthenticated requests for `/documents/**` to `/login?next=…`, and redirects authenticated users away from `/login` and `/signup`. The route rules live in `lib/auth/routes.ts` (pure, unit-tested); `next` is only followed if it is a same-site path (not `//…` or `/\…`).
 - `app/auth/callback/route.ts`: reads `code`, calls `exchangeCodeForSession(code)`, redirects to `next` (only if it starts with `/`), else `/documents`. Handles both OAuth and email-confirmation/reset links. For password recovery links, redirect to `/reset-password`.
 - `lib/api.ts`: before each call, `const { data } = await supabase.auth.getSession()` and send `Authorization: Bearer ${data.session.access_token}`. On 401: `await supabase.auth.refreshSession()`, retry once, then sign out (FRD §4.6).
 

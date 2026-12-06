@@ -347,7 +347,7 @@ Server errors use the shape `{"error": {"code": "...", "message": "..."}}` ([TRD
 | `INTERNAL_ERROR` | 500 | "Something went wrong. Please try again." |
 | Network / server asleep | – | "Waking up the server, this can take up to a minute…" (banner), then "Can't reach the server. Check your connection." after 90 s |
 
-Auth (Supabase) messages: invalid credentials → "Invalid email or password."; email not confirmed → "Please confirm your email first. Check your inbox."; user exists → "An account with this email already exists. Try logging in."; weak password → "Password must be at least 8 characters."
+Auth (Supabase) messages: invalid credentials → "Invalid email or password."; email not confirmed → "Please confirm your email first. Check your inbox."; user exists → "An account with this email already exists. Try logging in."; weak password → "Password must be at least 8 characters."; too many attempts → "You're going a bit fast. Try again in a few seconds."; expired or invalid email link (shown on `/login`) → "This link is invalid or has expired. Please request a new one."; anything else → "Something went wrong. Please try again." Forgot-password success (always the same) → "If an account exists for this email, we sent a link to reset your password." Field checks: "Enter a valid email address.", "Enter your password.", "Passwords don't match."
 
 Success toasts: "{title} is ready to chat", "PDF deleted", "Renamed", "Chat cleared", "Copied", "Password updated".
 
