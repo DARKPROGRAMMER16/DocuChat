@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { queryKeys } from "@/hooks/queryKeys";
 import { useUpload } from "@/hooks/useUpload";
@@ -62,6 +62,10 @@ beforeEach(() => {
   queryClient.setQueryData(queryKeys.usage, USAGE);
   vi.mocked(uploadDocument).mockReset();
   vi.mocked(toast.error).mockReset();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe("useUpload", () => {
@@ -137,5 +141,33 @@ describe("useUpload", () => {
     expect(toast.error).toHaveBeenCalledWith(
       "You've reached 10 PDFs. Delete one to upload more.",
     );
+  });
+
+  it("works on plain http over the network, where crypto.randomUUID is missing", async () => {
+    // Testing from a phone uses http://<LAN IP>, which isn't a secure context.
+    vi.stubGlobal("crypto", {});
+    vi.mocked(uploadDocument).mockResolvedValue(SERVER_DOC);
+    const upload = setup();
+
+    let result: DocumentOut | null = null;
+    await act(async () => {
+      result = await upload.current(pdf());
+    });
+
+    expect(result).toEqual(SERVER_DOC);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("gives two uploads in flight different temporary ids", async () => {
+    vi.mocked(uploadDocument).mockReturnValue(new Promise(() => {}));
+    const upload = setup();
+
+    act(() => {
+      void upload.current(pdf());
+      void upload.current(pdf());
+    });
+
+    const [first, second] = listed();
+    expect(first?.id).not.toEqual(second?.id);
   });
 });
