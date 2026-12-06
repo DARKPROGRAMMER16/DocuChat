@@ -38,4 +38,15 @@ describe("ForgotPasswordForm", () => {
     ).toBeInTheDocument();
     expect(sendPasswordReset).not.toHaveBeenCalled();
   });
+
+  it("posts if sent before the page's JavaScript runs, so fields never go in the URL", () => {
+    // A tap before hydration makes the browser submit the form itself; a GET would put the
+    // password in the URL, the history and the server log.
+    render(<ForgotPasswordForm />);
+
+    const form = screen
+      .getByRole("button", { name: "Send reset link" })
+      .closest("form");
+    expect(form).toHaveAttribute("method", "post");
+  });
 });
