@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { authErrorMessage } from "@/lib/auth/errors";
+import { AuthSessionMissingError } from "@supabase/supabase-js";
+
+import { AUTH_MESSAGES, authErrorMessage } from "@/lib/auth/errors";
 
 describe("authErrorMessage", () => {
   it.each([
@@ -33,6 +35,12 @@ describe("authErrorMessage", () => {
   ])("falls back to the generic text for %o", (error) => {
     expect(authErrorMessage(error)).toBe(
       "Something went wrong. Please try again.",
+    );
+  });
+
+  it("treats a missing session (reset page without a recovery link) as an expired link", () => {
+    expect(authErrorMessage(new AuthSessionMissingError())).toBe(
+      AUTH_MESSAGES.linkExpired,
     );
   });
 });

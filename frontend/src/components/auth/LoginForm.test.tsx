@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoginForm } from "@/components/auth/LoginForm";
 import { signInWithPassword } from "@/lib/auth/actions";
+import { AUTH_MESSAGES } from "@/lib/auth/errors";
 
 const router = { replace: vi.fn(), refresh: vi.fn() };
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -64,14 +65,11 @@ describe("LoginForm", () => {
 
   it("shows an expired-link message passed in by the page", () => {
     render(
-      <LoginForm
-        next="/documents"
-        initialError="This link is invalid or has expired."
-      />,
+      <LoginForm next="/documents" initialError={AUTH_MESSAGES.linkExpired} />,
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "This link is invalid or has expired.",
+      AUTH_MESSAGES.linkExpired,
     );
   });
 });

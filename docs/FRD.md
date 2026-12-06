@@ -85,7 +85,7 @@ Same layout. Google button, email, password, "Log in" button, "Forgot password?"
 
 ### 3.4 Forgot password `/forgot-password` and reset `/reset-password` (US-03)
 
-- Forgot: email field and "Send reset link". Always shows the same success message.
+- Forgot: email field and "Send reset link". Always shows the same success message, even if Supabase rate-limits the request (it only does that for existing accounts, so an error would reveal the account).
 - Reset: "New password" and "Confirm password", then "Update password". On success → toast "Password updated" and redirect to `/documents`.
 
 ### 3.5 App shell (all protected pages)

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { FormError } from "@/components/auth/FormError";
+import { FocusedStatus } from "@/components/auth/FocusedStatus";
 import { FormField } from "@/components/auth/FormField";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,6 @@ import {
 // FRD §3.4: always the same success message, so it never reveals whether the email exists.
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -28,21 +27,17 @@ export function ForgotPasswordForm() {
   });
 
   async function onSubmit({ email }: ForgotPasswordValues) {
-    setFormError(null);
-    const error = await sendPasswordReset(email);
-    // Only a rate limit is worth showing; anything else would hint at whether the account exists.
-    if (error === AUTH_MESSAGES.rateLimited) {
-      setFormError(error);
-      return;
-    }
+    // FRD §3.4: the same message whatever happens. Supabase only rate-limits resends for real
+    // accounts, so even a rate-limit error would reveal that the email exists.
+    await sendPasswordReset(email);
     setSent(true);
   }
 
   if (sent) {
     return (
-      <p role="status" className="text-sm">
+      <FocusedStatus className="text-sm">
         {AUTH_MESSAGES.resetLinkSent}
-      </p>
+      </FocusedStatus>
     );
   }
 
@@ -62,7 +57,6 @@ export function ForgotPasswordForm() {
           />
         )}
       </FormField>
-      <FormError message={formError} />
       <SubmitButton pending={isSubmitting} label="Send reset link" />
     </form>
   );

@@ -205,15 +205,19 @@ docuchat/
         │           └── [id]/page.tsx     # chat
         ├── components/
         │   ├── ui/               # shadcn generated
-        │   ├── layout/ TopBar.tsx, UsageIndicator.tsx, UserMenu.tsx, WakingBanner.tsx
-        │   ├── auth/ GoogleButton.tsx, LoginForm.tsx, SignupForm.tsx, ...
+        │   ├── providers.tsx     # QueryClientProvider, ThemeProvider, Toaster
+        │   ├── layout/ TopBar.tsx, CurrentUserMenu.tsx, UserMenu.tsx, UsageIndicator.tsx, WakingBanner.tsx
+        │   ├── auth/ LoginForm.tsx, SignupForm.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx,
+        │   │         GoogleButton.tsx, AuthCard.tsx, FormField.tsx, PasswordInput.tsx, ...
         │   ├── documents/ DocumentList.tsx, DocumentItem.tsx, StatusBadge.tsx,
         │   │              UploadButton.tsx, UploadDropzone.tsx, RenameDialog.tsx, DeleteDialog.tsx
         │   └── chat/ ChatView.tsx, ChatHeader.tsx, MessageList.tsx, MessageBubble.tsx,
         │             CitationChips.tsx, ChatInput.tsx, ChatEmptyState.tsx, ProcessingState.tsx, FailedState.tsx
         ├── hooks/ useDocuments.ts, useDocument.ts, useMessages.ts, useChatStream.ts, useUsage.ts, useUpload.ts
         ├── lib/
+        │   ├── env.ts            # validated NEXT_PUBLIC_* vars
         │   ├── supabase/client.ts, server.ts
+        │   ├── auth/ routes.ts (redirect rules, safe `next`), callback.ts, actions.ts, errors.ts, schemas.ts
         │   ├── api.ts            # fetch wrapper: base URL, token, error parsing, 401 retry
         │   ├── upload.ts         # XMLHttpRequest upload with progress
         │   ├── sse.ts            # POST + eventsource-parser
@@ -746,8 +750,13 @@ Use 3 test PDFs (a contract, a research paper, a manual) with 10 questions each,
 
 - `lib/supabase/client.ts`: `createBrowserClient(NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)`.
 - `lib/supabase/server.ts`: `createServerClient` with Next.js `cookies()`. It first awaits `connection()` from `next/server`: the app runs with `cacheComponents`, and auth must never be prerendered (supabase-js reads `Date.now()`). Components that use it render inside `<Suspense>`.
-- `src/proxy.ts`: refreshes the session cookie on each request (standard `@supabase/ssr` pattern, calling `supabase.auth.getUser()`), redirects unauthenticated requests for `/documents/**` to `/login?next=…`, and redirects authenticated users away from `/login` and `/signup`. The route rules live in `lib/auth/routes.ts` (pure, unit-tested); `next` is only followed if it is a same-site path (not `//…` or `/\…`).
-- `app/auth/callback/route.ts`: reads `code`, calls `exchangeCodeForSession(code)`, redirects to `next` (only if it starts with `/`), else `/documents`. Handles both OAuth and email-confirmation/reset links. For password recovery links, redirect to `/reset-password`.
+- `src/proxy.ts`: refreshes the session cookie on each request (standard `@supabase/ssr` pattern, calling `supabase.auth.getUser()`), redirects unauthenticated requests for `/documents/**` to `/login?next=…`, and redirects authenticated users away from `/login` and `/signup`. The route rules live in `lib/auth/routes.ts` (pure, unit-tested); `next` is only followed if it resolves to this site both before and after normalising (so `//…`, `/\…`, `/<tab>/…` and `/..//…` are refused).
+- `app/auth/callback/route.ts` (logic in `lib/auth/callback.ts`):
+  - `code` (OAuth, PKCE): `exchangeCodeForSession(code)`, then redirect to `next` (a same-site path, else `/documents`).
+  - `token_hash` + `type` (email links): `verifyOtp({ token_hash, type })`. PKCE codes only work in the browser that started the flow, so the confirmation and recovery email templates link here with the token hash instead, which works on any device. `type=recovery` always goes to `/reset-password`.
+  - Failure or no code: `/login?link=expired` (shows the FRD §7 expired-link text). `error` from the provider with no code (e.g. Google consent cancelled): `/login` with no message.
+- Templates: `supabase/templates/confirmation.html` and `recovery.html`, wired in `supabase/config.jsonc` (local). Production needs the same link format in the dashboard (§16.1).
+- Logout uses `signOut({ scope: "local" })`: it ends this browser's session, not the user's other devices (FR-05).
 - `lib/api.ts`: before each call, `const { data } = await supabase.auth.getSession()` and send `Authorization: Bearer ${data.session.access_token}`. On 401: `await supabase.auth.refreshSession()`, retry once, then sign out (FRD §4.6).
 
 ### 9.2 Backend (`app/auth.py`)
@@ -876,6 +885,8 @@ Both apps ship a `.env.example` with every variable and no secrets. `.env*` file
 | CSRF | API uses bearer tokens, not cookies; CORS restricted |
 | Logging privacy | Never log PDF text, questions or answers in app logs; log ids, lengths, timings, scores. (LangSmith traces do include content; that is your own dev account.) |
 
+- **Email links:** `/auth/callback` accepts `token_hash` links only for the `signup` and `recovery` types our templates send. A shared magic-link or invite hash could otherwise sign a victim into the sender's account (login CSRF). `secure_password_change` is off in v1, so a signed-in user can change their password without logging in again; consider turning it on in production.
+
 Upload size is enforced twice: a middleware rejects `POST /api/v1/documents` with `Content-Length` above `MAX_UPLOAD_MB` + 64 KB (413 `FILE_TOO_LARGE`) or without a length (411), before FastAPI reads the multipart body; the service then checks the file's real size. The document-count check and insert run under a per-user `pg_advisory_xact_lock` so parallel uploads can't pass the limit.
 
 Rate limiting uses the `limits` package (`MovingWindowRateLimiter` + `MemoryStorage`) inside FastAPI dependencies keyed by user id. Memory storage is fine for a single Render instance; switch to Redis storage if you ever scale out.
@@ -987,7 +998,7 @@ Local service URLs (Supabase CLI defaults): API `http://127.0.0.1:54321`, DB `po
 1. Create a project at supabase.com. Pick the region closest to your users and use the **same region** for Render.
 2. `supabase link --project-ref <ref>` then `supabase db push` (or paste the migration into the SQL editor).
 3. Confirm the `pdfs` bucket exists and is **private**.
-4. Authentication → URL configuration and Google provider (§9.3). Email confirmations are on by default. The built-in email sender has a low hourly limit; for a public demo, add custom SMTP (for example Resend's free tier) under Authentication → Emails → SMTP.
+4. Authentication → URL configuration and Google provider (§9.3). Email confirmations are on by default. Authentication → Emails → Templates: set "Confirm signup" and "Reset password" to link to `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup` and `…&type=recovery` (copy `supabase/templates/*.html`; §9.1). Authentication → Providers → Email: minimum password length 8 (FR-01). The built-in email sender has a low hourly limit; for a public demo, add custom SMTP (for example Resend's free tier) under Authentication → Emails → SMTP.
 5. Project Settings → API keys: copy the publishable key (frontend) and secret key (backend). Project Settings → JWT Keys: make sure asymmetric signing keys are in use. Connect → Session pooler: copy the URI, change the scheme to `postgresql+asyncpg://`.
 
 ### 16.2 Backend on Render

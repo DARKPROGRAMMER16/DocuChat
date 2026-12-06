@@ -32,8 +32,10 @@ describe("SignupForm", () => {
 
     await fillAndSubmit("long-enough", "long-enough");
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Check your email.We sent a confirmation link to ana@example.com.",
+    const heading = await screen.findByText("Check your email.");
+    expect(heading.parentElement).toHaveFocus();
+    expect(heading.parentElement).toHaveTextContent(
+      "We sent a confirmation link to ana@example.com.",
     );
     expect(
       screen.queryByRole("button", { name: "Create account" }),

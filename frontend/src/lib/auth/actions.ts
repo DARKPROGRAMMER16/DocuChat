@@ -48,11 +48,17 @@ export async function signUp({
   return data.session ? { status: "signed_in" } : { status: "check_email" };
 }
 
-export async function sendPasswordReset(email: string): Promise<string | null> {
+/** Errors are only logged: the form shows the same text either way (FRD §3.4). */
+export async function sendPasswordReset(email: string): Promise<void> {
   const { error } = await createClient().auth.resetPasswordForEmail(email, {
     redirectTo: authCallbackUrl(publicEnv.siteUrl, RESET_PASSWORD_PATH),
   });
-  return error ? authErrorMessage(error) : null;
+  if (error) {
+    console.warn("password reset email failed", {
+      code: error.code,
+      status: error.status,
+    });
+  }
 }
 
 export async function updatePassword(password: string): Promise<string | null> {
@@ -61,6 +67,7 @@ export async function updatePassword(password: string): Promise<string | null> {
 }
 
 export async function signOut(): Promise<string | null> {
-  const { error } = await createClient().auth.signOut();
+  // FR-05: end this browser's session only, not the user's other devices.
+  const { error } = await createClient().auth.signOut({ scope: "local" });
   return error ? authErrorMessage(error) : null;
 }

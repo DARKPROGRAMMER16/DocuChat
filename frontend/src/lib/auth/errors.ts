@@ -1,4 +1,5 @@
 // Supabase Auth error codes → the texts in FRD §7 ("Auth (Supabase) messages").
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 
 export const AUTH_MESSAGES = {
   invalidCredentials: "Invalid email or password.",
@@ -29,6 +30,10 @@ const MESSAGE_BY_CODE: Record<string, string> = {
 
 /** The user-facing text for an error from supabase.auth.* (anything with an optional code). */
 export function authErrorMessage(error: unknown): string {
+  // No session where one is needed, e.g. /reset-password opened without a recovery link.
+  if (isAuthSessionMissingError(error)) {
+    return AUTH_MESSAGES.linkExpired;
+  }
   if (typeof error === "object" && error !== null && "code" in error) {
     const { code } = error;
     if (typeof code === "string" && code in MESSAGE_BY_CODE) {
