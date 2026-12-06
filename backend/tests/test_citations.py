@@ -24,6 +24,13 @@ HITS = [
         ("First [p. 4] then [p. 9].", {4, 9}),
         ("No citation here.", set()),
         ("Not a citation [page 4] or (p. 4).", set()),
+        # llama3.1 copies the context label into its citations (eval 2026-12-06).
+        ("It is 30 days [p. 4, Source 1].", {4}),
+        ("See [p. 4, 6, Source 2].", {4, 6}),
+        ("See [Source 1 | p. 4].", {4}),
+        ("See [Source 3, p. 6].", {6}),
+        ("A source label alone [Source 1] is not a page.", set()),
+        ("[Source 12 | p. 3]", {3}),
     ],
 )
 def test_cited_pages_are_parsed(answer: str, pages: set[int]) -> None:
@@ -44,6 +51,12 @@ def test_answer_without_citations_gets_all_hits() -> None:
     citations = select_citations("Thirty days.", HITS)
 
     assert [c.page for c in citations] == [4, 6, 9]
+
+
+def test_citation_with_source_label_selects_only_that_page() -> None:
+    citations = select_citations("Thirty days [p. 4, Source 1].", HITS)
+
+    assert [c.page for c in citations] == [4]
 
 
 def test_answer_citing_unknown_pages_gets_all_hits() -> None:

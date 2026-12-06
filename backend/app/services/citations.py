@@ -11,8 +11,11 @@ SCORE_DECIMALS = 3
 # A range like [p. 4-60] is expanded, but never into more pages than this.
 MAX_RANGE_PAGES = 20
 
-# Whole bracket: [p. 4], [p.4], [p. 4, 6], [p. 4-6], [p. 4–6].
-_CITATION = re.compile(r"\[p\.?\s*(\d+(?:\s*[-–,]\s*\d+)*)\]")
+# A short bracket, then the page list inside it: [p. 4], [p.4], [p. 4, 6], [p. 4-6], [p. 4–6].
+# Models also copy the context label (prompts.format_context) into citations, as in
+# [p. 4, Source 1] or [Source 1 | p. 4], so other parts of the bracket are ignored.
+_BRACKET = re.compile(r"\[([^\[\]]{1,80})\]")
+_PAGE_LIST = re.compile(r"(?:^|[\s,;|])p\.?\s*(\d+(?:\s*[-–,]\s*\d+)*)(?=\s*(?:$|[,;|]))")
 _PART = re.compile(r"(\d+)(?:\s*[-–]\s*(\d+))?")
 _WHITESPACE = re.compile(r"\s+")
 
@@ -35,8 +38,13 @@ class SelectedCitation:
 
 def cited_pages(answer: str) -> set[int]:
     pages: set[int] = set()
-    for bracket in _CITATION.findall(answer):
-        for start_text, end_text in _PART.findall(bracket):
+    page_lists = (
+        page_list
+        for bracket in _BRACKET.findall(answer)
+        for page_list in _PAGE_LIST.findall(bracket.strip())
+    )
+    for page_list in page_lists:
+        for start_text, end_text in _PART.findall(page_list):
             start = int(start_text)
             end = int(end_text) if end_text else start
             if start <= end <= start + MAX_RANGE_PAGES:
