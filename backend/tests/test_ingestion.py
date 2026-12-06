@@ -159,11 +159,13 @@ def test_embedding_error_fails_with_processing_error_and_no_chunks(
 
 
 @pytest.mark.usefixtures("users")
-def test_embeddings_are_sent_in_batches_of_32(client: TestClient, embedder: FakeEmbedder) -> None:
+def test_embeddings_are_sent_in_batches_of_8(client: TestClient, embedder: FakeEmbedder) -> None:
+    # A batch of 32 took FastEmbed ~390 MB over the model and OOM-killed a 512 MB container
+    # (Render free tier, TRD §16.2); 8 adds ~100 MB at the same speed.
     document = upload(client, long_text_pdf(pages=12))
 
-    assert document["chunk_count"] > 32
-    assert embedder.calls == -(-document["chunk_count"] // 32)
+    assert document["chunk_count"] > 8
+    assert embedder.calls == -(-document["chunk_count"] // 8)
 
 
 @pytest.mark.usefixtures("users")

@@ -1,0 +1,13 @@
+# Only pyproject.toml, uv.lock and app/ go into the image (Dockerfile).
+.env
+.env.*
+.venv
+.cache
+.mypy_cache
+.pytest_cache
+.ruff_cache
+__pycache__
+*.pyc
+tests
+scripts
+evals

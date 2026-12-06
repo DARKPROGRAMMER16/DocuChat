@@ -559,7 +559,7 @@ Client stop: the browser aborts the fetch. The server detects the disconnect (`a
 | Min chunk length | 30 non-whitespace characters (drop shorter, e.g. lone page numbers) | Noise reduction |
 | Embedding model | `BAAI/bge-small-en-v1.5`, dim 384, normalised | |
 | Query instruction | `"Represent this sentence for searching relevant passages: "` prepended to **queries only** | Recommended by BGE for retrieval |
-| Embedding batch size | 32 | RAM-friendly |
+| Embedding batch size | 8 | FastEmbed memory grows with the batch: 32 added ~390 MB and was OOM-killed at 512 MB; 8 adds ~100 MB at the same speed |
 | Similarity | cosine (`<=>`), score = 1 − distance | |
 | `TOP_K` | 8 | ~2,000 tokens of context; fits free-tier token limits. Raised from 5 after the §8.8 eval: correct page 20/21 vs 17/21, with right passages often ranked 6th to 8th |
 | `MIN_SIMILARITY` | 0.40 | A floor for clearly irrelevant passages, not the main "not found" mechanism. In the §8.8 eval, bge-small scored off-topic questions 0.40–0.59 and near-topic ones 0.52–0.71, overlapping answerable ones (0.48–0.80), so no threshold separates them; the prompt (FR-38) produces almost every "not found". Raise only with a larger eval set. |
@@ -581,7 +581,7 @@ ingest_document(document_id, user_id, pdf_bytes):
       text_chars = sum(non-whitespace chars)
       if text_chars < 100: fail(NO_TEXT); return
       chunks = split_pages(pages)                            # list[Document(page_content, metadata={page, chunk_index})]
-      for batch in batches(chunks, 32):
+      for batch in batches(chunks, 8):
           vecs = await to_thread(embedder.embed_documents, [c.page_content for c in batch])
           insert rows (document_id, user_id, chunk_index, page_number, content, token_estimate=len//4, embedding)
       update documents set status='ready', chunk_count=n, page_count=len(pages)
@@ -1020,23 +1020,12 @@ Local service URLs (Supabase CLI defaults): API `http://127.0.0.1:54321`, DB `po
 5. Project Settings → API keys: copy the publishable key (frontend) and secret key (backend). Project Settings → JWT Keys: make sure asymmetric signing keys are in use. Connect → Session pooler: copy the URI, change the scheme to `postgresql+asyncpg://`.
 
 ### 16.2 Backend on Render
-`backend/Dockerfile`:
-```dockerfile
-FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 FASTEMBED_CACHE_DIR=/app/models
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
-WORKDIR /app
-COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev
-COPY app ./app
-# Bake the embedding model into the image so cold starts don't download it
-RUN uv run python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/app/models')"
-EXPOSE 8000
-CMD ["sh", "-c", "uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers"]
-```
+`backend/Dockerfile` (the file in the repo is the reference) installs the locked dependencies without dev tools (`uv sync --frozen --no-dev --no-install-project`; Python patch and uv pinned), bakes `BAAI/bge-small-en-v1.5` into `/app/models` so cold starts don't download it, copies only `app/` (`.dockerignore`), runs as an unprivileged user, and starts uvicorn directly (not through `uv run`, to save memory) on `$PORT` with `--proxy-headers`.
+
+Memory, measured in a container limited to 512 MB (`docker run --memory=512m`): about 285 MB idle, peaks about 400 MB while ingesting (a 200-page, 600-chunk PDF too). Embedding in batches of 32 was OOM-killed; batches of 8 fix it (§8.1).
 Steps:
 1. Render → New → Web Service → connect the GitHub repo.
-2. Root directory `backend`, runtime **Docker**, instance type **Free**, region = Supabase region.
+2. Root directory `backend`, runtime **Docker**, instance type **Free**, region = the Render region nearest Supabase (Singapore for DocuChat).
 3. Health check path `/health`.
 4. Add every backend env var from §10.1 (production column).
 5. Deploy and open `/health`.
