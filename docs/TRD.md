@@ -1012,8 +1012,8 @@ Local service URLs (Supabase CLI defaults): API `http://127.0.0.1:54321`, DB `po
 ## 16. Deployment
 
 ### 16.1 Supabase (production)
-1. Create a project at supabase.com. Pick the region closest to your users and use the **same region** for Render.
-2. `supabase link --project-ref <ref>` then `supabase db push` (or paste the migration into the SQL editor).
+1. Create a project at supabase.com in the area closest to your users. Supabase may pick the exact region itself (DocuChat's is `ap-northeast-2`, Seoul); put Render in its nearest region (Singapore), since every question makes a few database round trips.
+2. `supabase link --project-ref <ref>` then `supabase db push --remote` (CLI 3.x targets the local stack without `--remote`), or paste the migration into the SQL editor.
 3. Confirm the `pdfs` bucket exists and is **private**.
 4. Authentication → URL configuration and Google provider (§9.3). Email confirmations are on by default. Authentication → Emails → Templates: set "Confirm signup" and "Reset password" to link to `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup` and `…&type=recovery` (copy `supabase/templates/*.html`; §9.1). Authentication → Providers → Email: minimum password length 8 (FR-01). The built-in email sender has a low hourly limit; for a public demo, add custom SMTP (for example Resend's free tier) under Authentication → Emails → SMTP.
 5. Project Settings → API keys: copy the publishable key (frontend) and secret key (backend). Project Settings → JWT Keys: make sure asymmetric signing keys are in use. Connect → Session pooler: copy the URI, change the scheme to `postgresql+asyncpg://`.
