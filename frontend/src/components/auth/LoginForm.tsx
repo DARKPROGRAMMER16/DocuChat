@@ -3,8 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { FormError } from "@/components/auth/FormError";
 import { FormField } from "@/components/auth/FormField";
@@ -20,12 +21,23 @@ type LoginFormProps = {
   /** Already checked with safeNextPath. */
   next: string;
   initialError: string | null;
+  /** Shown once as a toast, e.g. "Your session expired" (FRD §4.6). */
+  notice?: string | null;
 };
 
 // FRD §3.3.
-export function LoginForm({ next, initialError }: LoginFormProps) {
+export function LoginForm({
+  next,
+  initialError,
+  notice = null,
+}: LoginFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(initialError);
+
+  useEffect(() => {
+    // Fixed id: StrictMode runs effects twice in development.
+    if (notice) toast.info(notice, { id: "login-notice" });
+  }, [notice]);
   const {
     register,
     handleSubmit,

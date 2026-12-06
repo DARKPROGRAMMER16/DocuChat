@@ -1,12 +1,16 @@
 // Auth routing rules (FRD §3.0, TRD §9.1). Pure: shared by proxy.ts, the callback route and forms.
 
-export const HOME_PATH = "/documents";
+export const DOCUMENTS_PATH = "/documents";
+export const HOME_PATH = DOCUMENTS_PATH;
 export const LOGIN_PATH = "/login";
 export const RESET_PASSWORD_PATH = "/reset-password";
 export const AUTH_CALLBACK_PATH = "/auth/callback";
 // Set on /login when an email link or OAuth code could not be exchanged.
 export const LINK_ERROR_PARAM = "link";
 export const LINK_ERROR_VALUE = "expired";
+// Set on /login when an API call found the session gone (FRD §4.6).
+export const SESSION_EXPIRED_PARAM = "session";
+export const SESSION_EXPIRED_VALUE = "expired";
 
 const PROTECTED_PREFIXES = ["/documents"];
 const GUEST_ONLY_PATHS = ["/login", "/signup"];

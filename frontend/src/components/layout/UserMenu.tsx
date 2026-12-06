@@ -17,8 +17,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/lib/auth/actions";
 import { LOGIN_PATH } from "@/lib/auth/routes";
+import { UsageIndicator } from "@/components/layout/UsageIndicator";
 
-// FRD §3.5 avatar menu: email (read only) and "Log out". Usage is added with task 2.3.
+// FRD §3.5 avatar menu: email (read only), usage and "Log out".
 export function UserMenu({ email }: { email: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -49,6 +50,7 @@ export function UserMenu({ email }: { email: string }) {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="truncate">{email}</DropdownMenuLabel>
+          <UsageIndicator className="px-1.5 pb-1 text-xs text-muted-foreground" />
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={logOut}>

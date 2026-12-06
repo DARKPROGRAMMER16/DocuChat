@@ -196,8 +196,8 @@ User picks file
    ├─ Server (background) extracts text, splits into chunks, creates
    │  embeddings, saves them, sets status = ready (or failed + reason).
    │
-   └─ Client polls GET /api/v1/documents/{id} every 2 s while any item is
-      processing (max 5 minutes, then every 10 s). When ready → badge turns
+   └─ Client polls GET /api/v1/documents (the whole list, one request) every 2 s
+      while any item is processing (after 5 minutes, every 10 s). When ready → badge turns
       green, toast "{title} is ready to chat". When failed → red badge.
 ```
 
