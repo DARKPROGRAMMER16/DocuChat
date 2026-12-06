@@ -826,14 +826,16 @@ That's the "done when" for TRD task 3.2: the same question answered by both prov
 - **Sentry** (https://sentry.io): create two projects, "Python / FastAPI" and "Next.js". Put the backend DSN in `SENTRY_DSN`. For the frontend, run `npx @sentry/wizard@latest -i nextjs` inside `frontend/` and follow its prompts.
 
 ### 8.5 Supabase cloud project
-1. Sign up at https://supabase.com → **New project**. Name it `docuchat`, set a strong database password (save it), and pick a region close to you (for example Mumbai, `ap-south-1`). **Use the same region for Render later.**
+1. Sign up at https://supabase.com → **New project**. Name it `docuchat`, set a strong database password (save it), and pick the area closest to you. The form may offer only a general area (for example "Asia Pacific") and choose the data centre itself; see which one it picked under Project Settings → General (for example `ap-northeast-2`, Seoul). **Later, put Render in its region closest to that one** (Render offers Oregon, Ohio, Virginia, Frankfurt and Singapore; for Asia that is Singapore).
 2. Push your tables to it:
    ```bash
    cd "/Users/anuj/Desktop/Rajat/Gen AI/DocuChat"
    supabase login
    supabase link --project-ref YOUR-PROJECT-REF
-   supabase db push
+   supabase db push --remote --dry-run   # lists what will be applied
+   supabase db push --remote
    ```
+   Supabase CLI 3.x pushes to the **local** database unless you pass `--remote` (it then says "Local database is up to date" and the cloud stays empty). Check with `supabase migration list --remote`: the local and remote columns should match.
    The project ref is the random string in your project URL (`https://supabase.com/dashboard/project/<ref>`).
 3. Collect the values you'll need:
 
