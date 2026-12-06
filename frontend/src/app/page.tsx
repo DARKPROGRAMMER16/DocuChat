@@ -4,6 +4,7 @@ import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingHeader } from "@/components/landing/LandingHeader";
+import { ServerWarmUp } from "@/components/layout/ServerWarmUp";
 
 export const metadata: Metadata = {
   title: "DocuChat · Chat with any PDF",
@@ -19,6 +20,7 @@ export default function LandingPage() {
         <HowItWorks />
       </main>
       <LandingFooter />
+      <ServerWarmUp />
     </>
   );
 }
