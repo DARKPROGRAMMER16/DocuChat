@@ -1029,7 +1029,7 @@ Local service URLs (Supabase CLI defaults): API `http://127.0.0.1:54321`, DB `po
 `backend/Dockerfile` (the file in the repo is the reference) installs the locked dependencies without dev tools (`uv sync --frozen --no-dev --no-install-project`; Python patch and uv pinned), bakes `BAAI/bge-small-en-v1.5` into `/app/models` so cold starts don't download it, copies only `app/` (`.dockerignore`), runs as an unprivileged user, and starts uvicorn directly (not through `uv run`, to save memory) on `$PORT` with `--proxy-headers`.
 
 Memory, measured in a container limited to 512 MB (`docker run --memory=512m`): about 285 MB idle, peaks about 400 MB while ingesting (a 200-page, 600-chunk PDF too). Embedding in batches of 32 was OOM-killed; batches of 8 fix it (§8.1).
-CPU: the free instance has 0.1 CPU but reports all the host's cores, and one ONNX thread per core made embedding ~4x slower than one thread (measured 2026-12-06), so set `EMBEDDING_THREADS=1` (§10.1).
+CPU: the free instance has 0.1 CPU but reports all the host's cores, and one ONNX thread per core made embedding ~4x slower than one thread (measured 2026-12-06), so set `EMBEDDING_THREADS=1` (§10.1). Even so, ingestion there takes about 3–5 s per page (a 10-page PDF ~32 s, a 32-page PDF 2–3 min, measured 2026-12-11), against ~0.1 s per page on a laptop. Accepted for v1 (PRD success criterion 2, FRD T4); the faster options are `EMBEDDINGS_PROVIDER=hf_api` or a paid instance.
 Steps:
 1. Render → New → Web Service → connect the GitHub repo.
 2. Root directory `backend`, runtime **Docker**, instance type **Free**, region = the Render region nearest Supabase (Singapore for DocuChat).

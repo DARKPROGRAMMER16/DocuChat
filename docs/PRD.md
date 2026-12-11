@@ -57,7 +57,7 @@ This technique is called **RAG (Retrieval-Augmented Generation)**: the AI first 
 ### Success criteria for v1
 
 1. A stranger can open the live URL, sign up, upload a PDF and get a correct, cited answer within **2 minutes**, without help.
-2. A 50-page text PDF is ready to chat in **under 30 seconds**.
+2. A 50-page text PDF is ready to chat in **under 30 seconds** when the backend has a full CPU core (about 4.5 s on a laptop). On the free Render instance (0.1 CPU) ingestion takes about 3–5 s per page (10 pages ≈ 30 s, 32 pages ≈ 2–3 min, measured 2026-12-11); accepted for v1 and listed as a known limitation ([TRD §16.2](./TRD.md#162-backend-on-render)).
 3. The first words of an answer appear in **under 3 seconds** (after the server is awake).
 4. No user can ever see another user's PDFs or chats (tested on purpose).
 5. Total running cost: **$0 per month** on free tiers.
