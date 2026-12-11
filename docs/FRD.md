@@ -135,7 +135,7 @@ Loading state: 4 skeleton rows.
 
 | Status | Body shows | Input |
 |---|---|---|
-| `processing` | Spinner and "Reading your PDF… This usually takes under 30 seconds." The screen polls and switches to Ready automatically. | Disabled, placeholder "Available when processing finishes" |
+| `processing` | Spinner and "Reading your PDF… Long PDFs can take a few minutes." The screen polls and switches to Ready automatically. | Disabled, placeholder "Available when processing finishes" |
 | `failed` | Red icon, "We couldn't process this PDF.", the specific reason from the server, and a "Delete PDF" button. | Hidden |
 | `ready` with no messages | Welcome: "Ask anything about **{title}**." and three static example chips: "Summarize this document", "What are the key points?", "List the important dates or numbers". Tapping a chip sends it. | Enabled |
 | `ready` with messages | Message list (below) | Enabled |
@@ -384,7 +384,7 @@ Run these by hand before calling v1 done. Each line maps to a PRD story.
 | T1 | Sign up with email, confirm, log in | Lands on empty dashboard | US-01, US-02 |
 | T2 | Sign in with Google | Lands on dashboard | US-01 |
 | T3 | Reset password flow | New password works | US-03 |
-| T4 | Upload a 10-page text PDF | Ready in under 15 s | US-05 |
+| T4 | Upload a 10-page text PDF | Ready in under 15 s locally; under 60 s on the free Render instance (0.1 CPU, measured ~32 s) | US-05 |
 | T5 | Upload a 25 MB file / a .docx renamed to .pdf / a password-protected PDF / a scanned PDF | Correct specific error each time | US-05, US-06 |
 | T6 | Ask "What is this document about?" | Streamed answer with page chips | US-11, US-12 |
 | T7 | Ask "Who won the 2018 World Cup?" on an unrelated PDF | "I couldn't find that in this document." no chips | US-13 |

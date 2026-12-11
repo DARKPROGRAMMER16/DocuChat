@@ -11,7 +11,7 @@ export function ProcessingState() {
         aria-hidden
         className="size-8 animate-spin text-muted-foreground"
       />
-      <p>Reading your PDF… This usually takes under 30 seconds.</p>
+      <p>Reading your PDF… Long PDFs can take a few minutes.</p>
     </div>
   );
 }
