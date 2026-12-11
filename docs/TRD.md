@@ -147,9 +147,10 @@ docuchat/
 │   ├── .dockerignore
 │   ├── .env.example
 │   ├── app/
-│   │   ├── main.py               # app factory, CORS, Sentry, routers, startup tasks, error handlers
+│   │   ├── main.py               # app factory, CORS, routers, startup tasks, error handlers
 │   │   ├── config.py             # Settings (pydantic-settings), all env vars in §10
 │   │   ├── db.py                 # async engine, session dependency
+│   │   ├── observability.py      # Sentry setup and privacy scrubbing (§13.1)
 │   │   ├── models.py             # SQLAlchemy ORM models mirroring §5
 │   │   ├── schemas.py            # Pydantic request/response models (§7)
 │   │   ├── errors.py             # AppError(code, status, message) + handlers
@@ -187,6 +188,7 @@ docuchat/
     ├── public/
     └── src/
         ├── proxy.ts              # Supabase session refresh + route protection
+        ├── instrumentation-client.ts # browser Sentry (§13.1; options in lib/sentry.ts)
         ├── app/
         │   ├── layout.tsx        # fonts, QueryClientProvider, Toaster
         │   ├── globals.css
@@ -919,7 +921,7 @@ Rate limiting uses the `limits` package (`MovingWindowRateLimiter` + `MemoryStor
 
 ### 13.1 Observability
 - **LangSmith:** set the `LANGSMITH_*` env vars; LangChain calls are traced automatically. Add `run_name` and metadata `{document_id, top_k, scores}` to the answer call.
-- **Sentry:** `sentry_sdk.init(dsn, traces_sample_rate=0.1, environment=ENV)` in `main.py`; `@sentry/nextjs` wizard in the frontend.
+- **Sentry:** `app/observability.py` (`init_sentry`, called from `create_app`): `traces_sample_rate=0.1`, `environment=ENV`, `release` = app version, ERROR logs become events (the request middleware logs unhandled errors), WARNING and up go to Sentry Logs and INFO and up ride along as breadcrumbs, so log lines must stay content-free; exception messages are replaced before sending (provider errors can quote the prompt), and the LangChain/OpenAI integrations are off (LangSmith traces LLM calls). Frontend: `@sentry/nextjs` started in `src/instrumentation-client.ts` (browser errors and navigations; no wizard, no source-map upload). Both are off while the DSN is empty. Privacy (§12): neither collects HTTP bodies, user details, AI inputs/outputs, SQL parameters or stack-frame variables, so PDF text, questions and answers never reach Sentry; previews are tagged with `NEXT_PUBLIC_VERCEL_ENV` (`tests/test_observability.py`).
 - **Logs:** JSON lines to stdout with `request_id`, `user_id`, `route`, `status`, `duration_ms`; ingestion logs `pages`, `chunks`, `seconds`.
 
 ### 13.2 Tests (backend, `pytest`)

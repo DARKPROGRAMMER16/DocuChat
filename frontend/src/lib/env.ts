@@ -20,6 +20,11 @@ const publicEnvSchema = z.object({
   maxPages: optionalPositiveInt(200),
   // Input counter and block (FRD §3.7); the server enforces MAX_QUESTION_CHARS.
   maxQuestionChars: optionalPositiveInt(1000),
+  // Empty = Sentry off (TRD §13.1).
+  sentryDsn: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.url().optional(),
+  ),
 });
 
 export const publicEnv = publicEnvSchema.parse({
@@ -30,4 +35,5 @@ export const publicEnv = publicEnvSchema.parse({
   maxUploadMb: process.env.NEXT_PUBLIC_MAX_UPLOAD_MB,
   maxPages: process.env.NEXT_PUBLIC_MAX_PAGES,
   maxQuestionChars: process.env.NEXT_PUBLIC_MAX_QUESTION_CHARS,
+  sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
 });

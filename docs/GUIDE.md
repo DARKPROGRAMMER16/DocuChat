@@ -823,7 +823,8 @@ That's the "done when" for TRD task 3.2: the same question answered by both prov
 
 ### 8.4 LangSmith and Sentry (optional, but nice for a portfolio)
 - **LangSmith** (https://smith.langchain.com): Settings → API Keys → create. Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY=lsv2_...`. Every LangChain call now appears as a trace you can inspect, including which passages were retrieved and their scores.
-- **Sentry** (https://sentry.io): create two projects, "Python / FastAPI" and "Next.js". Put the backend DSN in `SENTRY_DSN`. For the frontend, run `npx @sentry/wizard@latest -i nextjs` inside `frontend/` and follow its prompts.
+- **LangSmith env vars:** LangChain reads the `LANGSMITH_*` variables from the process environment, not through `app/config.py`. On Render they are real environment variables, so tracing just works. Locally, start the backend with `uv run --env-file .env uvicorn app.main:app --reload --port 8000` to trace.
+- **Sentry** (https://sentry.io): create two projects, "Python / FastAPI" and "Next.js". Put the backend DSN in `SENTRY_DSN` (Render) and the Next.js DSN in `NEXT_PUBLIC_SENTRY_DSN` (Vercel, then redeploy). The code is already in place (`app/observability.py`, `src/instrumentation-client.ts`), so don't run the Sentry wizard. Each stays off while its DSN is empty.
 
 ### 8.5 Supabase cloud project
 1. Sign up at https://supabase.com → **New project**. Name it `docuchat`, set a strong database password (save it), and pick the area closest to you. The form may offer only a general area (for example "Asia Pacific") and choose the data centre itself; see which one it picked under Project Settings → General (for example `ap-northeast-2`, Seoul). **Later, put Render in its region closest to that one** (Render offers Oregon, Ohio, Virginia, Frankfurt and Singapore; for Asia that is Singapore).
