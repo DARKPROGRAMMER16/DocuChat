@@ -22,6 +22,8 @@ def settings() -> Settings:
     return get_settings().model_copy(
         update={
             "env": "test",
+            # Never send test errors to a real project, even with a DSN in the local .env.
+            "sentry_dsn": "",
             "cors_origins": ALLOWED_ORIGIN,
             "supabase_jwt_secret": SecretStr(TEST_JWT_SECRET),
         }

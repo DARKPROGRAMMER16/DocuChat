@@ -23,6 +23,7 @@ from app.middleware import (
     request_context_middleware,
     upload_size_middleware,
 )
+from app.observability import init_sentry
 from app.routers import chat, documents, health, usage
 from app.services.chat_service import ChatService
 from app.services.documents import sweep_all_stuck_documents
@@ -42,6 +43,7 @@ def create_app(
     """`embedder` and `llm_factory` let tests use fakes instead of real models."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+    init_sentry(settings, release=__version__)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
