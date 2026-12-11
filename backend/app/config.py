@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import PositiveInt, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LlmProvider = Literal["ollama", "groq", "openrouter"]
@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_dim: int = 384
     fastembed_cache_dir: str = ".cache/fastembed"
+    # None = one per CPU. Set 1 on a CPU-limited host (Render free: 0.1 CPU, sees all cores).
+    embedding_threads: PositiveInt | None = None
+
+    @field_validator("embedding_threads", mode="before")
+    @classmethod
+    def _empty_threads_means_auto(cls, value: object) -> object:
+        return None if value == "" else value
+
     hf_token: SecretStr = SecretStr("")
 
     chunk_size: int = 1000

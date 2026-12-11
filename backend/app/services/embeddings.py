@@ -42,8 +42,8 @@ def _normalised(vectors: np.ndarray) -> list[list[float]]:
 
 
 class FastEmbedEmbedder:
-    def __init__(self, model_name: str, cache_dir: str) -> None:
-        self._model = TextEmbedding(model_name=model_name, cache_dir=cache_dir)
+    def __init__(self, model_name: str, cache_dir: str, threads: int | None = None) -> None:
+        self._model = TextEmbedding(model_name=model_name, cache_dir=cache_dir, threads=threads)
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         return _normalised(np.array(list(self._model.embed(texts))))
@@ -72,7 +72,9 @@ def create_embedder(settings: Settings) -> Embedder:
     if settings.embeddings_provider == "hf_api":
         embedder = HfApiEmbedder(settings.embedding_model, settings.hf_token.get_secret_value())
     else:
-        embedder = FastEmbedEmbedder(settings.embedding_model, settings.fastembed_cache_dir)
+        embedder = FastEmbedEmbedder(
+            settings.embedding_model, settings.fastembed_cache_dir, settings.embedding_threads
+        )
     dim = len(embedder.embed_query(WARM_UP_TEXT))
     if dim != settings.embedding_dim:
         raise RuntimeError(f"embedding dim {dim} != EMBEDDING_DIM {settings.embedding_dim}")
