@@ -18,6 +18,16 @@ describe("AssistantMarkdown", () => {
     expect(screen.getByRole("table")).toBeInTheDocument();
   });
 
+  it("shows gpt-oss full-width citation brackets as plain [p. N]", () => {
+    render(
+      <AssistantMarkdown text="Opens at 6:30 am【p. 6】 and won an award【p. 9】." />,
+    );
+
+    expect(
+      screen.getByText("Opens at 6:30 am[p. 6] and won an award[p. 9]."),
+    ).toBeInTheDocument();
+  });
+
   it("shows links as plain text", () => {
     render(
       <AssistantMarkdown text="See [the site](https://evil.example) now" />,

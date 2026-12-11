@@ -81,3 +81,11 @@ export function isNearBottom({
 }: ScrollMetrics): boolean {
   return scrollHeight - scrollTop - clientHeight <= STICK_TO_BOTTOM_PX;
 }
+
+// gpt-oss (production) cites with full-width brackets, 【p. 5】 or 【Source 1 | p. 5】; the
+// backend parses both (citations.py). Show them as the [p. N] style the prompt asks for (FR-38).
+const FULL_WIDTH_CITATION = /【([^【】[\]]{1,80})】/g;
+
+export function normalizeCitationBrackets(text: string): string {
+  return text.replace(FULL_WIDTH_CITATION, "[$1]");
+}

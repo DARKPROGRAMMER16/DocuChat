@@ -2,6 +2,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { cn } from "cn";
+import { normalizeCitationBrackets } from "@/lib/chat";
 
 // FR-45 / TRD §11: Markdown without raw HTML (react-markdown skips it unless rehype-raw is
 // added). Links render as plain text and images as their alt text: an answer can repeat
@@ -58,7 +59,7 @@ export function AssistantMarkdown({
   return (
     <div className={cn(PROSE, streaming && CURSOR)}>
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={COMPONENTS}>
-        {text}
+        {normalizeCitationBrackets(text)}
       </ReactMarkdown>
     </div>
   );

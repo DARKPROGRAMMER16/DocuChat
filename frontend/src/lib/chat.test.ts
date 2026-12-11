@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  normalizeCitationBrackets,
   canSendQuestion,
   citationChips,
   flattenMessagePages,
@@ -106,5 +107,19 @@ describe("isNearBottom", () => {
     expect(
       isNearBottom({ scrollTop: 399, scrollHeight: 1000, clientHeight: 500 }),
     ).toBe(false);
+  });
+});
+
+describe("normalizeCitationBrackets", () => {
+  it("turns full-width citation brackets into square ones", () => {
+    expect(normalizeCitationBrackets("a【p. 5】 b【Source 1 | p. 7】")).toBe(
+      "a[p. 5] b[Source 1 | p. 7]",
+    );
+  });
+
+  it("leaves other text alone", () => {
+    expect(normalizeCitationBrackets("see [p. 2] and 【】")).toBe(
+      "see [p. 2] and 【】",
+    );
   });
 });
